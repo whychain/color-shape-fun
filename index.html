@@ -1384,6 +1384,69 @@
   @media (orientation: landscape) and (max-height: 860px) {
     .heromascot img.mascotimg { width: 118px; height: 118px; }
   }
+
+  /* ============================================================
+     v7.2 首頁精簡／關卡頁／建議加強／遊戲防誤觸
+     ============================================================ */
+  .catchips { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap;
+    -webkit-justify-content: center; justify-content: center; padding: 8px 12px 2px 12px;
+    -webkit-flex: 0 0 auto; flex: 0 0 auto; position: relative; z-index: 1; }
+  .catchip { border: 3px solid #1A1A1A; border-radius: 999px; background: #FFFDF4; color: #1A1A1A;
+    box-shadow: 0 3px 0 #1A1A1A; font-weight: 900; font-size: 19px; min-height: 54px;
+    padding: 6px 18px; margin: 4px 6px; display: -webkit-inline-flex; display: inline-flex;
+    -webkit-align-items: center; align-items: center; }
+  .catchip .caticon { display: -webkit-inline-flex; display: inline-flex; margin-right: 8px; }
+  .catchip .catcount { background: #DCEBFA; border: 2px solid #1A1A1A; border-radius: 999px;
+    font-size: 14px; padding: 0 10px; margin-left: 9px; }
+  .catchip.on { background: #F5B301; }
+  .catchip.on .catcount { background: #FFFDF4; }
+  .catchip:active { transform: translateY(3px); -webkit-transform: translateY(3px); box-shadow: 0 0 0 #1A1A1A; }
+  .recobox { margin-top: 14px; background: #FFFDF4; border: 3px solid #1A1A1A; border-radius: 26px;
+    box-shadow: 0 3px 0 #1A1A1A; padding: 14px 18px; text-align: left; }
+  .recotitle { font-size: 21px; font-weight: 900; color: #1A1A1A; }
+  .recosub { font-size: 16px; font-weight: 700; color: #8A8578; margin-top: 2px; }
+  .recochips { margin-top: 10px; display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+  .recochip { border: 3px solid #1A1A1A; border-radius: 999px; background: #FDE3EC; color: #1A1A1A;
+    box-shadow: 0 3px 0 #1A1A1A; font-weight: 900; font-size: 20px; min-height: 56px;
+    padding: 6px 20px; margin: 4px 10px 4px 0; display: -webkit-inline-flex; display: inline-flex;
+    -webkit-align-items: center; align-items: center; }
+  .recochip.shape { background: #DCEBFA; }
+  .recochip .cdot2 { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #1A1A1A; margin-right: 9px; -webkit-flex: 0 0 auto; flex: 0 0 auto; }
+  .recochip svg { margin-right: 7px; }
+  .recochip:active { transform: translateY(3px); -webkit-transform: translateY(3px); box-shadow: 0 0 0 #1A1A1A; }
+  .herostart { margin-top: 16px; }
+  .heromascot button { border: 0; background: rgba(0,0,0,0); padding: 0; line-height: 0; cursor: pointer; }
+  .navhandle { position: fixed; left: 50%; margin-left: -62px; width: 124px; height: 30px; z-index: 59;
+    bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center;
+    -webkit-justify-content: center; justify-content: center; cursor: pointer;
+    -webkit-tap-highlight-color: rgba(0,0,0,0); touch-action: none; }
+  .navhandle span { display: block; width: 74px; height: 9px; border-radius: 999px;
+    background: rgba(26,26,26,0.28); border: 2px solid rgba(26,26,26,0.35); }
+  .navhandle.holding span { background: #F5B301; border-color: #1A1A1A; }
+  .bottomnav.gamenav { position: fixed; left: 14px; right: 14px; z-index: 60;
+    bottom: calc(8px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    margin: 0 auto; opacity: 0; pointer-events: none;
+    transform: translateY(190%); -webkit-transform: translateY(190%);
+    -webkit-transition: transform 0.28s ease, opacity 0.28s ease;
+    transition: transform 0.28s ease, opacity 0.28s ease; }
+  .bottomnav.gamenav.show { opacity: 1; pointer-events: auto;
+    transform: translateY(0); -webkit-transform: translateY(0); }
+  .play { padding-bottom: 64px; }
+  @media (max-width: 720px) {
+    .topbar .greet .greettext { display: block; font-size: 25px; line-height: 1.15; }
+    .topbar .greet small { font-size: 14px; }
+  }
+  @media (max-width: 560px) {
+    .catchip { font-size: 16px; min-height: 48px; padding: 4px 11px; margin: 3px 4px; }
+    .catchip .caticon { margin-right: 6px; }
+    .catchip .caticon svg { width: 23px; height: 23px; }
+    .catchip .catcount { font-size: 12.5px; padding: 0 7px; margin-left: 7px; }
+    .recotitle { font-size: 19px; }
+    .recochip { font-size: 18px; min-height: 52px; padding: 5px 16px; }
+    .bottomnav.gamenav { left: 8px; right: 8px; }
+  }
+  @media print { .navhandle { display: none !important; } }
 </style>
 </head>
 <body>
@@ -1541,7 +1604,7 @@ function loadData(key) {
   try { var s = window.localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (e) { return null; }
 }
 
-var APP_VERSION = "v7.1（2026-12-19）";
+var APP_VERSION = "v7.2（2026-12-19）";
 var settings = {
   options: 3, adaptive: true, focusColor: "red", focusShape: "circle",
   sound: true, voice: true, remind: 10,
@@ -1807,7 +1870,7 @@ function speak(text) {
 
 /* ---------- 全域遊戲狀態 ---------- */
 var G = {
-  screen: "home", tab: 0, catOpen: false, mode: null, round: 0, total: 5,
+  screen: "home", tab: 0, pendingFocus: null, mode: null, round: 0, total: 5,
   wrongThis: 0, busy: false, selected: null,
   promptText: "", promptSpeak: "",
   dropHandler: null, pieceTap: null, choiceHandler: null,
@@ -2286,18 +2349,89 @@ function navIcon(kind) {
     return '<svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M12,42 V7" stroke="' + INK + '" stroke-width="4" stroke-linecap="round"/>' +
       '<path d="M12,8 H36 L30,15 L36,22 H12 Z" fill="#4FB286" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/></svg>';
   }
+  if (kind === "levels") {
+    return '<svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><circle cx="15" cy="15" r="8" fill="#F7A8C4" stroke="' + INK + '" stroke-width="3.5"/>' +
+      '<path d="M34,6 L43,22 H25 Z" fill="#F5B301" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<rect x="7" y="27" width="15" height="15" rx="4" fill="#4FB286" stroke="' + INK + '" stroke-width="3.5"/>' +
+      '<rect x="27" y="27" width="15" height="15" rx="7" fill="#DCEBFA" stroke="' + INK + '" stroke-width="3.5"/></svg>';
+  }
+  if (kind === "gear") {
+    return '<svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><path d="M24,5 L28,11 L35,8 L37,15 L44,17 L41,24 L44,31 L37,33 L35,40 L28,37 L24,43 L20,37 L13,40 L11,33 L4,31 L7,24 L4,17 L11,15 L13,8 L20,11 Z" fill="#DCEBFA" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<circle cx="24" cy="24" r="7" fill="#FFFDF4" stroke="' + INK + '" stroke-width="3.5"/></svg>';
+  }
   return '<svg width="34" height="34" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="7" width="28" height="35" rx="6" fill="#DCEBFA" stroke="' + INK + '" stroke-width="3.5"/>' +
     '<rect x="18" y="3" width="12" height="9" rx="3" fill="#F5B301" stroke="' + INK + '" stroke-width="3"/>' +
     '<path d="M16,24 l5,5 l10,-11" fill="none" stroke="' + INK + '" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 }
-function bottomNavHTML() {
-  return '<nav class="bottomnav" aria-label="主要導覽">' +
-    '<button class="navbtn on" data-action="home">' + navIcon("home") + '<span>首頁</span></button>' +
-    '<button class="navbtn" data-action="stickers">' + navIcon("star") + '<span>貼紙冊</span></button>' +
-    '<button class="navcenter" data-action="home" aria-label="回首頁">' + mascotIMG("happy", 62) + "</button>" +
+function bottomNavHTML(active) {
+  function on(name) { return active === name ? " on" : ""; }
+  return '<nav class="bottomnav' + (active === "game" ? " gamenav" : "") + '"' +
+    (active === "game" ? ' id="gameNav"' : "") + ' aria-label="主要導覽">' +
+    '<button class="navbtn' + on("levels") + '" data-action="levels">' + navIcon("levels") + '<span>關卡</span></button>' +
     '<button class="navbtn" data-action="start" data-mode="mission">' + navIcon("flag") + '<span>生活任務</span></button>' +
-    '<button class="navbtn" id="navGear" aria-label="家長區（長按進入）">' + navIcon("list") + '<span>家長區</span></button>' +
+    '<button class="navcenter" data-action="home" aria-label="回首頁">' + mascotIMG("happy", 62) + "</button>" +
+    '<button class="navbtn' + on("stickers") + '" data-action="stickers">' + navIcon("star") + '<span>貼紙簿</span></button>' +
+    '<button class="navbtn" id="navGear" aria-label="設定（長按進入）">' + navIcon("gear") + '<span>設定</span></button>' +
     "</nav>";
+}
+
+/* ---------- 建議加強訓練（依第一次答對率與提示次數找弱項） ---------- */
+function weakItems() {
+  var out = [], i, it, rate;
+  for (i = 0; i < COLORS.length; i++) {
+    it = stats.colors[COLORS[i].id];
+    if (it && it.firstSeen >= 3) {
+      rate = it.firstCorrect / it.firstSeen;
+      out.push({ type: "color", id: COLORS[i].id, name: COLORS[i].name, hex: COLORS[i].hex,
+        rate: rate, hints: it.hints || 0, score: rate - Math.min(it.hints || 0, 10) * 0.02 });
+    }
+  }
+  for (i = 0; i < SHAPES.length; i++) {
+    it = stats.shapes[SHAPES[i].id];
+    if (it && it.firstSeen >= 3) {
+      rate = it.firstCorrect / it.firstSeen;
+      out.push({ type: "shape", id: SHAPES[i].id, name: SHAPES[i].name, hex: null,
+        rate: rate, hints: it.hints || 0, score: rate - Math.min(it.hints || 0, 10) * 0.02 });
+    }
+  }
+  out.sort(function (a, b) { return a.score - b.score; });
+  return out;
+}
+function recoHTML() {
+  var weak = weakItems(), picks = [], i;
+  for (i = 0; i < weak.length && picks.length < 2; i++) {
+    if (weak[i].rate < 0.8 || weak[i].hints >= 3) picks.push(weak[i]);
+  }
+  var html = '<div class="recobox"><div class="recotitle">建議加強訓練</div>';
+  if (picks.length) {
+    var names = [];
+    for (i = 0; i < picks.length; i++) names.push(picks[i].name);
+    html += '<div class="recosub">今天建議練：' + names.join("、") + '（點了直接開始重點練習）</div><div class="recochips">';
+    for (i = 0; i < picks.length; i++) {
+      var w = picks[i];
+      html += '<button class="recochip' + (w.type === "shape" ? " shape" : "") +
+        '" data-action="reco-focus" data-type="' + w.type + '" data-id="' + w.id + '">' +
+        (w.type === "color"
+          ? '<span class="cdot2" style="background:' + w.hex + '"></span>'
+          : shapeSVG(w.id, "#90a4ae", 34)) +
+        "練" + w.name + "</button>";
+    }
+    html += "</div>";
+  } else if (weak.length) {
+    html += '<div class="recosub">最近練的都越來越熟了，玩一輪重點練習保持手感吧</div><div class="recochips">' +
+      '<button class="recochip" data-action="reco-focus" data-type="color" data-id="' + settings.focusColor + '">' +
+      '<span class="cdot2" style="background:' + colorById(settings.focusColor).hex + '"></span>重點練習</button></div>';
+  } else {
+    html += '<div class="recosub">先從重點練習開始，慢慢認識顏色和形狀</div><div class="recochips">' +
+      '<button class="recochip" data-action="reco-focus" data-type="color" data-id="' + settings.focusColor + '">' +
+      '<span class="cdot2" style="background:' + colorById(settings.focusColor).hex + '"></span>開始重點練習</button></div>';
+  }
+  html += "</div>";
+  return html;
+}
+function topbarHTML() {
+  return '<div class="topbar"><div class="greet"><span class="greetmascot">' + mascotIMG("happy", 66) +
+    '</span><span class="greettext">顏色形狀配對<small>今天也一起玩</small></span></div></div>';
 }
 
 function renderHome() {
@@ -2305,31 +2439,59 @@ function renderHome() {
   cancelPrehint();
   stopTreasureCamera();
   if (typeof stopMoveAll === "function") stopMoveAll();
-  G.screen = "home"; G.mode = null; G.selected = null; G.busy = false; G.catOpen = false;
+  G.screen = "home"; G.mode = null; G.selected = null; G.busy = false;
+  $("overlayRoot").innerHTML = "";
+  var html = sceneSVG(0);
+  html += topbarHTML();
+  var playedModes = 0, totalRounds = 0, mi;
+  for (mi = 0; mi < MODES.length; mi++) {
+    var ms = stats.modes[MODES[mi].id];
+    if (ms && ms.played > 0) { playedModes++; totalRounds += ms.played; }
+  }
+  var nowD = new Date();
+  var dateTag = (nowD.getMonth() + 1) + "/" + nowD.getDate() + "（" + "日一二三四五六".charAt(nowD.getDay()) + "）";
+  html += '<div class="homeScroll">';
+  html += '<div class="herocard">' +
+    '<div class="heromascot"><button data-action="mascot-hello" aria-label="跟吉祥物打招呼">' + mascotIMG("happy", 168) + "</button></div>" +
+    '<div class="heroinfo">' +
+      '<div class="herotitle">今天玩什麼呢？</div>' +
+      '<div class="herosub">顏色形狀配對・慢慢玩，不用急</div>' +
+      '<div class="herotags"><span class="tagpill peach">' + dateTag + '</span>' +
+      '<span class="tagpill green"><span class="tagcheck">✓</span>' +
+      (totalRounds > 0 ? "已經玩了 " + totalRounds + " 輪，繼續加油" : "選一個遊戲開始玩吧") + "</span></div>" +
+      recoHTML() +
+      '<div class="herostart"><button class="bigbtn" data-action="levels">開始玩遊戲</button></div>' +
+    "</div>" +
+    '<div class="herostats">' +
+        '<div class="herostat">' + navIcon("star") + '<div class="hslabel">貼紙</div><div class="hsnum">' + stats.stickers.length + '</div><span class="tagpill pink">貼紙簿</span></div>' +
+        '<div class="herostat">' + navIcon("levels") + '<div class="hslabel">玩過的遊戲</div><div class="hsnum">' + playedModes + '<span class="hsunit"> / ' + MODES.length + ' 種</span></div><span class="tagpill blue">慢慢探索</span></div>' +
+        '<div class="herostat">' + navIcon("flag") + '<div class="hslabel">生活任務</div><div class="hsnum">' + stats.missions + '</div><span class="tagpill yellow">找到就得分</span></div>' +
+    "</div></div>";
+  html += "</div>";
+  html += bottomNavHTML("home");
+  $("app").innerHTML = html;
+  bindGear();
+}
+
+/* ---------- 關卡頁：四分類＋全部玩法 ---------- */
+function renderLevels() {
+  clearRoundTimer();
+  cancelPrehint();
+  stopTreasureCamera();
+  if (typeof stopMoveAll === "function") stopMoveAll();
+  G.screen = "levels"; G.mode = null; G.selected = null; G.busy = false;
   $("overlayRoot").innerHTML = "";
   var html = sceneSVG(G.tab);
-  html += '<div class="topbar"><div class="greet"><span class="greetmascot">' + mascotIMG("happy", 66) +
-    '</span><span class="greettext">顏色形狀配對<small>今天也一起玩</small></span></div><div class="topbtns">';
-  /* 遊戲分類：集中成一顆下拉按鈕，跟其他選單按鈕同一列 */
-  html += '<div class="catwrap"><button class="catbtn" id="catBtn" data-action="cat-toggle" aria-haspopup="true" aria-expanded="false" aria-label="遊戲分類，目前是' + TABS[G.tab] + '">' +
-    '<span class="caticon">' + TAB_ICONS[G.tab] + '</span><span>' + TABS[G.tab] + '</span><span class="catchev">▼</span></button>';
-  html += '<div class="catmenu" id="catMenu" role="menu" aria-label="遊戲分類">';
+  html += topbarHTML();
+  html += '<div class="catchips" role="tablist" aria-label="遊戲分類">';
   var i;
   for (i = 0; i < TABS.length; i++) {
-    html += '<button class="catitem' + (G.tab === i ? " on" : "") + '" data-action="tab" data-tab="' + i + '" role="menuitem">' +
+    html += '<button class="catchip' + (G.tab === i ? " on" : "") + '" data-action="tab" data-tab="' + i +
+      '" role="tab" aria-selected="' + (G.tab === i ? "true" : "false") + '">' +
       '<span class="caticon">' + TAB_ICONS[i] + "</span><span>" + TABS[i] + '</span>' +
-      '<span class="catcount">' + tabCount(i) + ' 種</span>' +
-      '<span class="catcheck">' + (G.tab === i ? "✓" : "") + "</span></button>";
+      '<span class="catcount">' + tabCount(i) + " 種</span></button>";
   }
-  html += "</div></div>";
-  html += '<button class="iconbtn" data-action="fullscreen" aria-label="全螢幕">⛶</button>';
-  html += '<button class="iconbtn' + (settings.sound ? "" : " off") + '" data-action="sound" aria-label="聲音開關">' + (settings.sound ? "♪" : "✕") + "</button>";
-  html += '<button class="iconbtn" id="gearBtn" aria-label="家長區（長按進入）">⚙</button>';
-  html += "</div></div>";
-  html += '<div class="specialrow">' +
-    '<button class="pillbtn" data-action="stickers">★ 貼紙收集冊<span class="pillcount">' + stats.stickers.length + "</span></button>" +
-    '<button class="pillbtn mission" data-action="start" data-mode="mission">生活任務卡</button>' +
-    "</div>";
+  html += "</div>";
   if (G.tab === 3 && !G.moveSafetySeen) {
     html += '<div class="homeScroll"><div class="movecard safety popin" style="margin:auto">' +
       mascotIMG("happy", 104) +
@@ -2343,34 +2505,12 @@ function renderHome() {
       "</div>" +
       '<button class="donebtn" data-action="move-safety-ok">大人看好了，開始動一動</button>' +
       "</div></div>";
-    html += bottomNavHTML();
+    html += bottomNavHTML("levels");
     $("app").innerHTML = html;
     bindGear();
     return;
   }
-  var playedModes = 0, totalRounds = 0, mi;
-  for (mi = 0; mi < MODES.length; mi++) {
-    var ms = stats.modes[MODES[mi].id];
-    if (ms && ms.played > 0) { playedModes++; totalRounds += ms.played; }
-  }
-  var nowD = new Date();
-  var dateTag = (nowD.getMonth() + 1) + "/" + nowD.getDate() + "（" + "日一二三四五六".charAt(nowD.getDay()) + "）";
-  html += '<div class="homeScroll">';
-  html += '<div class="herocard">' +
-    '<div class="heromascot">' + mascotIMG("happy", 168) + "</div>" +
-    '<div class="heroinfo">' +
-      '<div class="herotitle">今天玩什麼呢？</div>' +
-      '<div class="herosub">顏色形狀配對・慢慢玩，不用急</div>' +
-      '<div class="herotags"><span class="tagpill peach">' + dateTag + '</span>' +
-      '<span class="tagpill green"><span class="tagcheck">✓</span>' +
-      (totalRounds > 0 ? "已經玩了 " + totalRounds + " 輪，繼續加油" : "選一個遊戲開始玩吧") + "</span></div>" +
-    "</div>" +
-    '<div class="herostats">' +
-        '<div class="herostat">' + navIcon("star") + '<div class="hslabel">貼紙</div><div class="hsnum">' + stats.stickers.length + '</div><span class="tagpill pink">收集冊</span></div>' +
-        '<div class="herostat">' + navIcon("home") + '<div class="hslabel">玩過的遊戲</div><div class="hsnum">' + playedModes + '<span class="hsunit"> / ' + MODES.length + ' 種</span></div><span class="tagpill blue">慢慢探索</span></div>' +
-        '<div class="herostat">' + navIcon("flag") + '<div class="hslabel">生活任務</div><div class="hsnum">' + stats.missions + '</div><span class="tagpill yellow">找到就得分</span></div>' +
-    "</div></div>";
-  html += '<div class="cards">';
+  html += '<div class="homeScroll"><div class="cards">';
   for (i = 0; i < MODES.length; i++) {
     if (MODES[i].tab !== G.tab) continue;
     html += '<button class="card" data-action="start" data-mode="' + MODES[i].id + '">' +
@@ -2379,26 +2519,14 @@ function renderHome() {
       '<div class="cdesc">' + MODES[i].desc + "</div></button>";
   }
   html += "</div></div>";
-  html += bottomNavHTML();
+  html += bottomNavHTML("levels");
   $("app").innerHTML = html;
   bindGear();
 }
 
-/* 分類下拉選單開合（只切 class，不重畫首頁，捲動位置不跳掉） */
-function setCatMenu(open) {
-  G.catOpen = open;
-  var menu = $("catMenu"), btn = $("catBtn");
-  if (menu) menu.className = "catmenu" + (open ? " open" : "");
-  if (btn) {
-    btn.className = "catbtn" + (open ? " open" : "");
-    btn.setAttribute("aria-expanded", open ? "true" : "false");
-  }
-}
-
-/* 家長區：長按齒輪 1.2 秒進入 */
+/* 設定：長按底部設定鈕 1.2 秒進入（防孩子誤入） */
 var gearTimer = null, gearOpened = false;
 function bindGear() {
-  bindGearBtn($("gearBtn"));
   bindGearBtn($("navGear"));
 }
 function bindGearBtn(gear) {
@@ -2423,7 +2551,7 @@ function bindGearBtn(gear) {
   gear.addEventListener("mouseleave", pressEnd);
   gear.addEventListener("touchend", pressEnd);
   gear.addEventListener("click", function () {
-    if (!gearOpened) toast("家長區要長按齒輪喔（按住 1 秒）");
+    if (!gearOpened) toast("設定要長按喔（按住 1 秒）");
     gearOpened = false;
   });
 }
@@ -2447,12 +2575,56 @@ function renderGameShell() {
   html += '<div class="gametitle">' + m.name + "</div>";
   html += '<div class="dots" id="dots">' + dotsHTML() + "</div>";
   html += '<button class="iconbtn" data-action="repeat" aria-label="再唸一次題目">唸</button>';
-  html += '<button class="iconbtn' + (settings.sound ? "" : " off") + '" data-action="sound" aria-label="聲音開關">' + (settings.sound ? "♪" : "✕") + "</button>";
   html += "</div>";
   html += '<div class="promptbar"><div class="mascot" id="mascot">' + mascotIMG("surprised", 72) +
     '</div><div class="prompt" id="prompt"></div></div>';
   html += '<div class="play" id="play"></div>';
+  /* 防誤觸：遊戲中底部選單先藏起來，長按底部把手 1.5 秒才叫出 */
+  html += '<div class="navhandle" id="navHandle" role="button" aria-label="長按叫出選單"><span></span></div>';
+  html += bottomNavHTML("game");
   $("app").innerHTML = html;
+  bindGear();
+  bindNavHandle();
+}
+var gameNavTimer = null, gameNavHideTimer = null;
+function hideGameNav() {
+  var nav = $("gameNav");
+  if (nav) nav.className = nav.className.replace(" show", "");
+  if (gameNavHideTimer) { clearTimeout(gameNavHideTimer); gameNavHideTimer = null; }
+}
+function showGameNav() {
+  var nav = $("gameNav");
+  if (!nav) return;
+  if (nav.className.indexOf(" show") < 0) nav.className += " show";
+  soundPop();
+  if (gameNavHideTimer) clearTimeout(gameNavHideTimer);
+  gameNavHideTimer = setTimeout(hideGameNav, 6000);
+}
+function bindNavHandle() {
+  var h = $("navHandle");
+  if (!h) return;
+  function pressStart(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    h.className += " holding";
+    if (gameNavTimer) clearTimeout(gameNavTimer);
+    gameNavTimer = setTimeout(function () {
+      gameNavTimer = null;
+      h.className = h.className.replace(" holding", "");
+      var nav = $("gameNav");
+      if (nav && nav.className.indexOf(" show") >= 0) hideGameNav();
+      else showGameNav();
+    }, 1500);
+  }
+  function pressEnd() {
+    if (gameNavTimer) { clearTimeout(gameNavTimer); gameNavTimer = null; }
+    h.className = h.className.replace(" holding", "");
+  }
+  h.addEventListener("touchstart", pressStart);
+  h.addEventListener("mousedown", pressStart);
+  h.addEventListener("touchend", pressEnd);
+  h.addEventListener("touchcancel", pressEnd);
+  h.addEventListener("mouseup", pressEnd);
+  h.addEventListener("mouseleave", pressEnd);
 }
 function setPrompt(html, sayText) {
   G.promptText = html;
@@ -2476,7 +2648,10 @@ function startGame(modeId) {
   else if (modeId === "puzzle" || modeId === "picture") G.total = 2;
   else if (modeId === "collect" || modeId === "sort") G.total = 3;
   else G.total = 5;
-  if (modeId === "focus") { G.data.setup = true; G.data.focusType = "color"; G.data.focusId = settings.focusColor; }
+  if (modeId === "focus") {
+    G.data.setup = true; G.data.focusType = "color"; G.data.focusId = settings.focusColor;
+    if (G.pendingFocus) { G.data.focusType = G.pendingFocus.type; G.data.focusId = G.pendingFocus.id; G.pendingFocus = null; }
+  }
   if (modeId === "trace") { G.data.list = shuffle(SHAPES.slice()).slice(0, 5); }
   if (modeId === "paint") { G.data.pic = rand(PAINT_PICS.length); G.data.paintColor = "red"; G.data.filled = 0; }
   if (modeId === "mixer") { G.data.slots = [null, null]; }
@@ -4166,7 +4341,9 @@ html += '<div class="sticker">' + stickerHTML(st, 88) +
 html += "</div>";
 html += '<div style="margin-top:16px"><button class="bigbtn" data-action="home">回首頁玩遊戲</button></div>';
 html += "</div></div>";
+html += bottomNavHTML("stickers");
 $("app").innerHTML = html;
+bindGear();
 }
 
 /* ---------- 生活任務卡 ---------- */
@@ -5668,7 +5845,7 @@ toast("還原完成" + (recCount? "，含 " + recCount + " 段錄音": ""), 4200
 }
 
 /* ============================================================
-   家長區
+   設定（原家長區）
    ============================================================ */
 function statBarRow(name, seen, correct, extra) {
   var pct = seen > 0 ? Math.round(correct * 100 / seen) : 0;
@@ -5687,7 +5864,7 @@ function renderParent() {
   $("overlayRoot").innerHTML = "";
   var i, html = "";
   html += '<div class="gamebar"><button class="backbtn" data-action="home">← 回首頁</button>' +
-    '<div class="gametitle">家長區</div></div>';
+    '<div class="gametitle">設定</div></div>';
   html += '<div class="parentScroll">';
 
   /* 設定 */
@@ -5711,8 +5888,11 @@ function renderParent() {
     html += '<option value="' + SHAPES[i].id + '"' + (settings.focusShape === SHAPES[i].id ? " selected" : "") + ">" + SHAPES[i].name + "</option>";
   }
   html += "</select></div>";
-  html += '<div class="setrow"><div class="slbl">音效</div>' +
+  html += '<div class="setrow"><div class="slbl">音效<span class="sdesc">遊戲音效與鼓勵聲（首頁與遊戲畫面已不放音效鈕，避免孩子誤觸）</span></div>' +
     '<button class="togglebtn' + (settings.sound ? " on" : "") + '" data-action="toggle-sound">' + (settings.sound ? "開" : "關") + "</button></div>";
+  var fsOn = !!(document.fullscreenElement || document.webkitFullscreenElement);
+  html += '<div class="setrow"><div class="slbl">全螢幕<span class="sdesc">由大人開啟：畫面占滿整個螢幕、系統列自動隱藏，減少孩子按到平板下方選單的機會（Android 系統手勢仍可能叫出系統列，網頁無法完全擋住）</span></div>' +
+    '<button class="togglebtn' + (fsOn ? " on" : "") + '" data-action="toggle-fullscreen">' + (fsOn ? "開" : "關") + "</button></div>";
   html += '<div class="setrow"><div class="slbl">中文語音<span class="sdesc">優先播家長錄音，沒有錄音才用裝置中文語音（裝置需有中文語音）</span></div>' +
     '<button class="togglebtn' + (settings.voice ? " on" : "") + '" data-action="toggle-voice">' + (settings.voice ? "開" : "關") + "</button></div>";
   html += '<div class="setrow"><div class="slbl">減少動畫<span class="sdesc">關掉漂浮、彈跳與星星動畫，畫面更安定</span></div>' +
@@ -5826,19 +6006,29 @@ function renderParent() {
   }
   html += "</div>";
 
-  /* 加入主畫面 / 版本 */
-  html += '<div class="panel noprint"><h2>加入主畫面與版本</h2>';
-  html += "<p>目前版本：<b>" + APP_VERSION + "</b>。更新後重新整理頁面，再進家長區確認版本號有變，就是新版。</p>";
-  html += "<p><b>加入主畫面（平板 Chrome）：</b>用 HTTPS 網址開啟本頁 → 右上角選單（⋮）→「加入主畫面」或「安裝應用程式」→ 確定。之後點主畫面圖示就能玩。</p>";
+  /* 建立桌面捷徑 / 版本 */
+  html += '<div class="panel noprint"><h2>建立桌面捷徑</h2>';
+  html += "<p>在手機或平板桌面放一個圖示，點了直接打開這個 App，不用每次打網址。</p>";
+  if (deferredInstallPrompt) {
+    html += '<div class="btnrow2"><button class="actionbtn primary" data-action="install-app">一鍵加入主畫面</button></div>';
+    html += "<p>按上面的按鈕，再按「安裝／加入」就好。</p>";
+  }
+  html += "<p><b>平板／手機 Chrome 手動步驟：</b><br>" +
+    "1. 用 Chrome 開啟這個 App 的網址（https://whychain.github.io/color-shape-fun/）<br>" +
+    "2. 點右上角選單（⋮）<br>" +
+    "3. 點「加入主畫面」或「安裝應用程式」<br>" +
+    "4. 按「新增／安裝」，桌面就會多一個「顏色形狀」圖示，之後點圖示就能玩</p>";
+  html += "<p><b>iPhone／iPad Safari：</b>開啟網址 → 點下方「分享」→「加入主畫面」→「新增」。</p>";
   html += "<p><b>離線說明（誠實版）：</b>本 App 是 HTML 加上同資料夾 assets 裡的吉祥物圖片，沒有另外的離線快取檔案，所以無法保證沒網路時一定打得開；" +
     "加入主畫面後，瀏覽器通常會保留最近開啟的版本，但清快取後仍需要網路重新載入。進度與錄音都存在裝置本機，離線玩時紀錄照常保存。</p>";
+  html += "<p>目前版本：<b>" + APP_VERSION + "</b>。更新後重新整理頁面，再進設定確認版本號有變，就是新版。</p>";
   html += "</div>";
 
   /* 說明與清除 */
   html += '<div class="panel noprint"><h2>陪玩小提醒</h2>' +
     "<p>・積木可以<b>拖</b>（吸附範圍已放大），也可以<b>先點積木、再點洞洞</b>；手指還不穩的孩子用點的就好。</p>" +
     "<p>・放錯不會扣分。自動難度下，難度高或剛錯過時正確答案會先輕輕發光提示，孩子越熟練提示越晚出現、越不明顯。</p>" +
-    "<p>・完成一輪得一張貼紙，貼在首頁「貼紙收集冊」；沒有連續天數、沒有倒數壓力，幾天沒玩也不會消失。</p>" +
+    "<p>・完成一輪得一張貼紙，貼在下方選單的「貼紙簿」；沒有連續天數、沒有倒數壓力，幾天沒玩也不會消失。</p>" +
     "<p>・「生活任務卡」把練習帶到真實生活：找家裡紅色的、圓圓的東西，找到摸一摸再按大按鈕，不用鏡頭也可以。</p>" +
     "<p>・「動一動」9 種身體遊戲：平板固定放好、不要抱著平板跑、空間先清空、大人陪同，累了就休息。投球只用軟球或襪子球；平衡走線先在地上貼膠帶線，倒退走請牽著孩子。</p>" +
     "<p>・體感 3 種（揮手打泡泡／跳起來抓星星／左右躲形狀）用前鏡頭<b>畫面變化偵測</b>動作，不是骨架追蹤，判定寬鬆、不懲罰；影像只在平板本機即時分析，不錄影、不上傳、不儲存，離開模式就關閉鏡頭。偵測不準時可在遊戲說明頁或上方設定調整靈敏度，也都有點按備援可以完成一輪。</p>" +
@@ -5910,8 +6100,38 @@ document.addEventListener("mouseup", pieceUp);
 document.addEventListener("touchend", pieceUp);
 try { window.addEventListener("resize", function () { redrawLinkLines(); }); } catch (e) {}
 document.addEventListener("keydown", function (e) {
-  if ((e.keyCode === 27 || e.key === "Escape") && G.catOpen) setCatMenu(false);
+  if (e.keyCode === 27 || e.key === "Escape") hideGameNav();
 });
+/* 建立桌面捷徑：一鍵安裝（瀏覽器支援時） */
+var deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", function (e) {
+  if (e.preventDefault) e.preventDefault();
+  deferredInstallPrompt = e;
+  if (G.screen === "parent") refreshParentKeepScroll();
+});
+window.addEventListener("appinstalled", function () {
+  deferredInstallPrompt = null;
+  toast("捷徑建立好了，桌面圖示點了就能玩");
+});
+document.addEventListener("fullscreenchange", function () {
+  if (G.screen === "parent") refreshParentKeepScroll();
+});
+function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      var de = document.documentElement;
+      if (de.requestFullscreen) {
+        var fr = de.requestFullscreen();
+        if (fr && fr.catch) fr.catch(function () { toast("無法進入全螢幕"); });
+      }
+      else if (de.webkitRequestFullscreen) de.webkitRequestFullscreen();
+      else toast("這個瀏覽器不支援全螢幕");
+    }
+  } catch (err) { toast("無法切換全螢幕"); }
+}
 
 document.addEventListener("click", function (e) {
   if (new Date().getTime() < G.suppressClickUntil) {
@@ -5919,8 +6139,11 @@ document.addEventListener("click", function (e) {
     var zone0 = ancestorWith(e.target, "dropzone");
     if (!zone0) return;
   }
-  /* 分類選單開著時，點選單外任意處只收起選單，不誤觸底下的按鈕 */
-  if (G.catOpen && !ancestorWith(e.target, "catwrap")) { setCatMenu(false); return; }
+  /* 遊戲中選單叫出時，點選單外任意處先收起選單 */
+  var gnav = $("gameNav");
+  if (gnav && gnav.className.indexOf(" show") >= 0 && !ancestorWith(e.target, "bottomnav") && !ancestorWith(e.target, "navhandle")) {
+    hideGameNav();
+  }
   var zone = ancestorWith(e.target, "dropzone");
   if (zone && G.screen === "game" && !ancestorWith(e.target, "piece")) {
     dropzoneTap(zone);
@@ -5939,14 +6162,45 @@ document.addEventListener("click", function (e) {
 });
 
 function handleAction(action, btn) {
-  if (action === "cat-toggle") {
+  if (action === "levels") {
     soundPop();
-    setCatMenu(!G.catOpen);
+    renderLevels();
   } else if (action === "tab") {
     G.tab = parseInt(btn.getAttribute("data-tab"), 10);
     soundPop();
-    renderHome();
+    renderLevels();
     speak(TABS[G.tab]);
+  } else if (action === "reco-focus") {
+    var rtype = btn.getAttribute("data-type"), rid = btn.getAttribute("data-id");
+    if (rtype === "color") settings.focusColor = rid; else settings.focusShape = rid;
+    persist();
+    G.pendingFocus = { type: rtype, id: rid };
+    soundPop();
+    startGame("focus");
+  } else if (action === "mascot-hello") {
+    /* 吉祥物小互動：打招呼，不觸發全螢幕 */
+    soundPop();
+    speak("你好，今天也一起玩！");
+    btn.className += " wiggle";
+    setTimeout(function () { btn.className = btn.className.replace(" wiggle", ""); }, 700);
+  } else if (action === "toggle-fullscreen") {
+    toggleFullscreen();
+    setTimeout(function () { if (G.screen === "parent") refreshParentKeepScroll(); }, 400);
+  } else if (action === "install-app") {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      if (deferredInstallPrompt.userChoice && deferredInstallPrompt.userChoice.then) {
+        deferredInstallPrompt.userChoice.then(function (choice) {
+          if (choice && choice.outcome === "accepted") toast("捷徑建立好了");
+          deferredInstallPrompt = null;
+          if (G.screen === "parent") refreshParentKeepScroll();
+        });
+      } else {
+        deferredInstallPrompt = null;
+      }
+    } else {
+      toast("請照下方步驟：Chrome 選單 → 加入主畫面", 4200);
+    }
   } else if (action === "start") {
     soundPop();
     startGame(btn.getAttribute("data-mode"));
@@ -5958,22 +6212,12 @@ function handleAction(action, btn) {
   } else if (action === "sound") {
     settings.sound = !settings.sound;
     persist();
-    if (G.screen === "home") renderHome();
-    else { btn.innerHTML = settings.sound ? "♪" : "✕"; btn.className = "iconbtn" + (settings.sound ? "" : " off"); }
     toast(settings.sound ? "音效開" : "音效關");
   } else if (action === "repeat") {
     if (G.promptSpeak) speak(G.promptSpeak);
     else toast(G.promptText.replace(/<[^>]*>/g, ""));
   } else if (action === "fullscreen") {
-    try {
-      var de = document.documentElement;
-      if (de.requestFullscreen) {
-        var fr = de.requestFullscreen();
-        if (fr && fr.catch) fr.catch(function () { toast("無法進入全螢幕"); });
-      }
-      else if (de.webkitRequestFullscreen) de.webkitRequestFullscreen();
-      else toast("這個瀏覽器不支援全螢幕");
-    } catch (err) { toast("無法進入全螢幕"); }
+    toggleFullscreen();
   } else if (action === "choice") {
     if (!G.busy && G.choiceHandler) G.choiceHandler(btn);
   } else if (action === "focus-type") {
@@ -6205,7 +6449,7 @@ function handleAction(action, btn) {
     $("overlayRoot").innerHTML =
       '<div class="overlay"><div class="ovcard" style="text-align:left">' +
       '<div class="big" style="font-size:30px;text-align:center">列印家長報告</div>' +
-      '<div class="sub" style="text-align:left">1. 先關閉這個視窗，停在家長區。<br>' +
+      '<div class="sub" style="text-align:left">1. 先關閉這個視窗，停在設定。<br>' +
       '2. 用瀏覽器選單的「列印」（電腦按 Ctrl+P，平板 Chrome 選單裡的「分享／列印」）。<br>' +
       '3. 版面已設定好，只會印報告內容，不會印按鈕和設定。<br><br>' +
       '如果這台裝置不能列印，改用「下載 CSV」或「複製文字摘要」傳給老師也可以。</div>' +
@@ -6247,11 +6491,11 @@ function handleAction(action, btn) {
     G.moveSafetySeen = true;
     soundPop();
     speak("動一動，選一個遊戲");
-    renderHome();
+    renderLevels();
   } else if (action === "move-home-tab") {
     G.tab = 3;
     G.moveSafetySeen = true;
-    renderHome();
+    renderLevels();
   } else if (action === "light-mode") {
     G.data.lightMode = btn.getAttribute("data-mode");
     G.data.command = null;
