@@ -1447,6 +1447,67 @@
     .bottomnav.gamenav { left: 8px; right: 8px; }
   }
   @media print { .navhandle { display: none !important; } }
+
+  /* ============================================================
+     v7.2.1 關卡分類嚴格 2×2 等寬＋背景裝飾退到文字之下
+     四顆分類鈕固定兩欄（各 50% 扣間距）、同列等高，
+     容器寬度與下方卡片區（max 1180px＋左右邊距）對齊；
+     星星／圓形等裝飾層級在所有文字與按鈕之下，
+     標題副標另加奶油底襯，完整可讀。
+     ============================================================ */
+  #bgShapes { z-index: 0; }
+  .scene { z-index: 0; }
+  .topbar { position: relative; z-index: 30; }
+  .homeScroll { position: relative; z-index: 1; }
+  .topbar .greet .greettext {
+    background: rgba(246,241,220,0.92); border-radius: 18px;
+    padding: 3px 14px 5px 8px; margin-left: -8px;
+  }
+  .topbar .greet small { color: #5F5A4C; font-weight: 800; }
+  .catchips {
+    width: 100%; max-width: 1212px; margin: 0 auto;
+    padding: 8px 16px 2px 16px;
+    -webkit-justify-content: space-between; justify-content: space-between;
+    -webkit-align-items: stretch; align-items: stretch;
+    position: relative; z-index: 2;
+  }
+  .catchip {
+    -webkit-flex: 0 0 calc(50% - 8px); flex: 0 0 calc(50% - 8px);
+    width: calc(50% - 8px); max-width: calc(50% - 8px);
+    margin: 4px 0; padding: 6px 14px; min-width: 0;
+    display: -webkit-flex; display: flex;
+    -webkit-justify-content: center; justify-content: center;
+    white-space: nowrap;
+  }
+  .catchip > span { white-space: nowrap; }
+  .catchip .caticon, .catchip .catcount { -webkit-flex: 0 0 auto; flex: 0 0 auto; }
+  @media (max-width: 720px) {
+    .catchip {
+      -webkit-flex-basis: calc(50% - 6px); flex-basis: calc(50% - 6px);
+      width: calc(50% - 6px); max-width: calc(50% - 6px);
+    }
+  }
+  /* 直式：左右邊距算到與下方卡片外緣切齊（卡片 44%＋margin 8px 置中） */
+  @media (orientation: portrait) {
+    .catchips { padding-left: calc(6% + 6px); padding-right: calc(6% + 6px); }
+  }
+  @media (max-width: 560px) {
+    .catchip { font-size: 15px; min-height: 50px; padding: 4px 8px; }
+    .catchip .caticon { margin-right: 5px; }
+    .catchip .caticon svg { width: 21px; height: 21px; }
+    .catchip .catcount { font-size: 12px; padding: 0 6px; margin-left: 6px; }
+  }
+  /* 手機直式：卡片 46%＋margin 6px，邊距切齊卡片外緣 */
+  @media (max-width: 430px) {
+    .catchips { padding-left: calc(4% + 3px); padding-right: calc(4% + 3px); }
+  }
+  @media (max-width: 380px) {
+    .catchip { font-size: 14px; padding: 4px 6px; }
+    .catchip .caticon { margin-right: 4px; }
+    .catchip .caticon svg { width: 19px; height: 19px; }
+    .catchip .catcount { font-size: 11.5px; padding: 0 5px; margin-left: 5px; }
+    .topbar .greet .greettext { padding-right: 10px; }
+  }
 </style>
 </head>
 <body>
@@ -1604,7 +1665,7 @@ function loadData(key) {
   try { var s = window.localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (e) { return null; }
 }
 
-var APP_VERSION = "v7.2（2026-12-19）";
+var APP_VERSION = "v7.2.1（2026-12-19）";
 var settings = {
   options: 3, adaptive: true, focusColor: "red", focusShape: "circle",
   sound: true, voice: true, remind: 10,
