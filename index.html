@@ -48,15 +48,61 @@
   .iconbtn.off { opacity: 0.45; }
   .iconbtn.holding { background: #ffd54f; }
 
-  /* ---------- home tabs + cards ---------- */
-  .tabs { display: flex; justify-content: center; padding: 8px 12px 2px 12px; flex: 0 0 auto; flex-wrap: wrap; }
-  .tabbtn {
-    border: 4px solid rgba(255,247,224,0.55); border-radius: 999px; min-height: 56px; padding: 10px 30px; margin: 4px 8px;
-    font-size: 22px; font-weight: 800; background: rgba(255,247,224,0.20); color: #fff7e0;
-    box-shadow: 0 5px 0 rgba(0,0,0,0.25);
+  /* ---------- home category dropdown + cards ---------- */
+  .topbtns { display: flex; align-items: center; flex: 0 0 auto; }
+  .catwrap { position: relative; flex: 0 0 auto; }
+  .catbtn {
+    display: flex; align-items: center; min-height: 56px; padding: 8px 16px;
+    border: 3px solid #ffffff; border-radius: 20px; background: #ffd54f; color: #5d4037;
+    font-size: 21px; font-weight: 800; white-space: nowrap;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.30);
   }
-  .tabbtn.on { background: #ffd54f; color: #5d4037; border-color: #ffffff; box-shadow: 0 6px 0 rgba(0,0,0,0.30); }
-  .tabbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.30); }
+  .catbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.30); }
+  .catbtn .caticon { line-height: 0; margin-right: 8px; }
+  .catbtn .catchev { margin-left: 9px; font-size: 15px; transition: transform 0.18s ease-out; }
+  .catbtn.open .catchev { transform: rotate(180deg); }
+  .catmenu {
+    display: none; position: absolute; right: 0; top: 100%; margin-top: 10px; z-index: 40;
+    width: 308px; max-width: 86vw; padding: 10px;
+    background: #fff8e7; border: 5px solid #ffffff; border-radius: 28px;
+    box-shadow: 0 10px 0 rgba(0,0,0,0.30);
+  }
+  .catmenu.open { display: block; animation: catDrop 0.18s ease-out; }
+  @keyframes catDrop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  @-webkit-keyframes catDrop { from { opacity: 0; -webkit-transform: translateY(-8px); } to { opacity: 1; -webkit-transform: translateY(0); } }
+  .catitem {
+    display: flex; align-items: center; width: 100%; min-height: 62px; margin: 2px 0;
+    padding: 8px 14px; border: 3px solid rgba(0,0,0,0); border-radius: 20px;
+    background: rgba(0,0,0,0); color: #37474f; font-size: 22px; font-weight: 800; text-align: left;
+  }
+  .catitem:active { transform: translateY(2px); }
+  .catitem .caticon { line-height: 0; margin-right: 12px; flex: 0 0 auto; }
+  .catitem .catcount {
+    margin-left: auto; font-size: 15px; font-weight: 800; color: #78909c; white-space: nowrap;
+    background: #eceff1; border-radius: 999px; padding: 2px 13px;
+  }
+  .catitem .catcheck { width: 32px; flex: 0 0 auto; text-align: center; color: #2e7d32; font-size: 25px; }
+  .catitem.on { background: #ffd54f; border-color: #ffffff; color: #5d4037; box-shadow: 0 4px 0 rgba(0,0,0,0.25); }
+  .catitem.on .catcount { background: #ffffff; color: #8d6e63; }
+  @media (prefers-reduced-motion: reduce) {
+    .catmenu.open { animation: none; -webkit-animation: none; }
+    .catbtn .catchev { transition: none; }
+  }
+  /* narrow screens: keep mascot + menu buttons on one row, drop greeting words;
+     menu spans the viewport width so it can never spill off either side */
+  @media (max-width: 720px) {
+    .topbar .greet .greettext { display: none; }
+    .catmenu { position: fixed; left: 10px; right: 10px; top: 88px; width: auto; max-width: none; margin-top: 0; }
+  }
+  @media (max-width: 380px) {
+    .topbar { padding-left: 8px; padding-right: 8px; }
+    .greet .greetmascot svg { width: 38px; height: 38px; }
+    .catbtn { font-size: 16px; padding: 5px 9px; }
+    .catbtn .caticon { margin-right: 6px; }
+    .catbtn .caticon svg { width: 24px; height: 24px; }
+    .catbtn .catchev { margin-left: 6px; }
+    .topbtns .iconbtn { width: 44px; height: 44px; min-height: 44px; margin-left: 5px; }
+  }
   .homeScroll { flex: 1 1 auto; overflow-y: auto; padding: 10px 16px 22px 16px; display: flex; }
   .cards { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; max-width: 1180px; margin: auto; width: 100%; }
   .card {
@@ -283,7 +329,8 @@
   /* ---------- cartoon scene + mascot (original, program-drawn) ---------- */
   .scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; pointer-events: none; z-index: 0; }
   .scene svg { width: 100%; height: 100%; display: block; }
-  .topbar, .tabs, .homeScroll, .gamebar, .promptbar, .play, .parentScroll { position: relative; z-index: 1; }
+  .topbar, .homeScroll, .gamebar, .promptbar, .play, .parentScroll { position: relative; z-index: 1; }
+  .topbar { z-index: 30; }
   .greet { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
   .greet .greetmascot { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin-right: 10px; line-height: 0; }
   .mascot { -webkit-flex: 0 0 auto; flex: 0 0 auto; margin-right: 10px; line-height: 0; animation: mascotBob 2.6s ease-in-out infinite; }
@@ -486,7 +533,11 @@
     .topbar .greet { font-size: 23px; }
     .topbar .greet small { font-size: 13px; }
     .iconbtn { font-size: 26px; width: 48px; height: 48px; min-height: 48px; font-size: 21px; margin-left: 8px; }
-    .tabbtn { font-size: 18px; padding: 8px 18px; min-height: 48px; }
+    .catbtn { font-size: 18px; padding: 6px 13px; min-height: 48px; border-radius: 16px; }
+    .catitem { min-height: 58px; font-size: 20px; }
+    .catmenu { top: 70px; }
+    .catbtn { font-size: 17px; }
+    .topbtns .iconbtn { margin-left: 6px; }
     .card { width: 46%; margin: 6px; padding: 12px 8px; }
     .card .icon { height: 70px; }
     .card .cname { font-size: 20px; }
@@ -517,9 +568,7 @@
   /* phone: keep last card row clear of the shell bottom bar, un-squeeze greeting */
   .homeScroll { padding-bottom: 120px; }
   @media (max-width: 560px) {
-    .tabs { padding-top: 4px; }
-    .tabbtn { font-size: 16px; padding: 6px 13px; min-height: 44px; margin: 3px 4px; }
-    .specialrow { padding-top: 0; }
+    .specialrow { padding-top: 2px; }
     .pillbtn { font-size: 16px; min-height: 44px; padding: 5px 16px; }
     .homeScroll { padding-top: 6px; }
     .card .icon { height: 62px; }
@@ -535,31 +584,31 @@
   }
 
   /* ---------- old-browser compat: -webkit- flex / transform / animation ---------- */
-  #app, .topbar, .tabs, .homeScroll, .cards, .card .icon, .gamebar, .dots, .promptbar,
+  #app, .topbar, .topbtns, .catbtn, .catitem, .homeScroll, .cards, .card .icon, .gamebar, .dots, .promptbar,
   .play, .tray, .slot, .piecerow, .piece, .choice, .samplebox, .collectwrap, .palette,
   .mixrow, .mixresult, .pslot, .memwrap, .memcard, .seqrow, .seqitem, .countstage,
   .countobj, .sizerow, .sizepiece, .chiprow, .chip, .overlay, .setrow, .statrow,
   .camfallback, .targetbanner, .cambtns { display: -webkit-flex; display: flex; }
   #app, .play, .chip { -webkit-flex-direction: column; }
   .topbar, .setrow { -webkit-justify-content: space-between; }
-  .tabs, .cards, .card .icon, .promptbar, .play, .tray, .slot, .piecerow, .piece,
+  .cards, .card .icon, .promptbar, .play, .tray, .slot, .piecerow, .piece,
   .choice, .collectwrap, .palette, .mixrow, .mixresult, .pslot, .memwrap, .memcard,
   .seqrow, .seqitem, .countstage, .countobj, .sizerow, .sizepiece, .chiprow, .chip,
   .overlay, .camfallback, .targetbanner, .cambtns { -webkit-justify-content: center; }
-  .topbar, .card .icon, .gamebar, .dots, .promptbar, .play, .tray, .slot, .piecerow,
+  .topbar, .topbtns, .catbtn, .catitem, .card .icon, .gamebar, .dots, .promptbar, .play, .tray, .slot, .piecerow,
   .piece, .choice, .samplebox, .mixrow, .mixresult, .pslot, .memcard, .seqrow,
   .seqitem, .countstage, .countobj, .chip, .overlay, .setrow, .statrow, .camfallback,
   .targetbanner, .cambtns { -webkit-align-items: center; }
-  .tabs, .cards, .tray, .piecerow, .collectwrap, .palette, .mixrow, .memwrap, .seqrow,
+  .cards, .tray, .piecerow, .collectwrap, .palette, .mixrow, .memwrap, .seqrow,
   .countstage, .sizerow, .chiprow, .setrow, .cambtns { -webkit-flex-wrap: wrap; }
   .cards { -webkit-align-content: center; text-align: center; }
   .sizerow { -webkit-align-items: flex-end; }
   .homeScroll, .play, .parentScroll, .camstage, .statbar { -webkit-flex: 1 1 auto; }
   .homeScroll, .parentScroll { min-height: 0; }
-  .topbar, .tabs, .gamebar, .promptbar, .statrow .sname, .statrow .snum { -webkit-flex: 0 0 auto; }
+  .topbar, .topbtns, .catwrap, .gamebar, .promptbar, .statrow .sname, .statrow .snum { -webkit-flex: 0 0 auto; }
   .card, .piece, .choice { vertical-align: top; }
   .slot { text-align: center; }
-  .iconbtn:active, .tabbtn:active, .backbtn:active, .bigbtn:active, .smallbtn:active { -webkit-transform: translateY(4px); }
+  .iconbtn:active, .catbtn:active, .backbtn:active, .bigbtn:active, .smallbtn:active { -webkit-transform: translateY(4px); }
   .card:active { -webkit-transform: translateY(6px); }
   .choice:active { -webkit-transform: translateY(3px); }
   .piece.selected { -webkit-transform: scale(1.06); }
@@ -585,7 +634,7 @@
 
 
   /* ---------- 三包精進：適性提示 / 貼紙 / 任務 / 報告 / 錄音 ---------- */
-  .specialrow { display: flex; justify-content: center; flex-wrap: wrap; padding: 2px 12px 0 12px; flex: 0 0 auto; position: relative; z-index: 1; }
+  .specialrow { display: flex; justify-content: center; flex-wrap: wrap; padding: 8px 12px 0 12px; flex: 0 0 auto; position: relative; z-index: 1; }
   .pillbtn {
     border: 4px solid #ffffff; border-radius: 999px; min-height: 56px; padding: 8px 28px; margin: 4px 8px;
     font-size: 21px; font-weight: 800; background: #ec407a; color: #ffffff;
@@ -603,8 +652,11 @@
   body.hc .card, body.hc .piece, body.hc .choice, body.hc .prompt, body.hc .panel, body.hc .ovcard { border-color: #10201d; }
   body.hc .prompt { border-width: 5px; color: #10201d; }
   body.hc .card .cdesc, body.hc .panel p, body.hc .setrow .sdesc { color: #37474f; }
-  body.hc .tabbtn { border-color: #ffffff; background: rgba(0,0,0,0.45); }
-  body.hc .tabbtn.on { background: #ffd54f; color: #10201d; }
+  body.hc .catbtn { border-color: #10201d; }
+  body.hc .catmenu { border-color: #10201d; background: #ffffff; }
+  body.hc .catitem { color: #10201d; }
+  body.hc .catitem.on { background: #ffd54f; color: #10201d; border-color: #10201d; }
+  body.hc .catitem .catcount { background: #cfd8dc; color: #10201d; }
   body.hc .statbar { background: #b0bec5; }
   body.hc .statbar .fill { background: #00695c; }
   body.pat .pat0 { background-image: radial-gradient(rgba(255,255,255,0.85) 22%, rgba(255,255,255,0) 24%); background-size: 16px 16px; }
@@ -687,7 +739,7 @@
   }
   @media print {
     body { background: #ffffff !important; overflow: visible; }
-    #bgShapes, .scene, .gamebar, .topbar, .tabs, .specialrow, #toastRoot, #burstRoot, #errBar { display: none !important; }
+    #bgShapes, .scene, .gamebar, .topbar, .catmenu, .specialrow, #toastRoot, #burstRoot, #errBar { display: none !important; }
     #app { height: auto; display: block; }
     .parentScroll { overflow: visible; padding: 0; }
     .panel { box-shadow: none; border: 1px solid #b0bec5; background: #ffffff; page-break-inside: avoid; margin: 10px 0; max-width: none; }
@@ -756,7 +808,6 @@
   body.hc .movecard { border-color: #10201d; }
   body.hc .movecard .msub2, body.hc .safetylist { color: #37474f; }
   @media (max-width: 560px) {
-    .tabbtn { font-size: 14px; padding: 6px 9px; margin: 3px 3px; }
     .movecard { padding: 14px 14px 18px 14px; }
     .movecard.safety { padding: 10px 14px 14px 14px; }
     .movecard.safety > svg { width: 68px; height: 68px; }
@@ -907,6 +958,13 @@ var SHAPES = [
   { id: "cross",      name: "十字形", d: "M37,7 H63 V37 H93 V63 H63 V93 H37 V63 H7 V37 H37 Z" }
 ];
 var TABS = ["配對工坊", "顏色遊戲", "小小挑戰", "動一動"];
+/* 分類小圖示（程式 SVG，原創）：積木／彩虹／星星／皮球 */
+var TAB_ICONS = [
+  '<svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><circle cx="15" cy="17" r="10" fill="#e53935" stroke="#ffffff" stroke-width="3"/><path d="M34,5 L44,22 H24 Z" fill="#fdd835" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/><rect x="23" y="25" width="18" height="18" rx="4" fill="#1e88e5" stroke="#ffffff" stroke-width="3"/></svg>',
+  '<svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M7,38 a17,17 0 0,1 34,0" fill="none" stroke="#e53935" stroke-width="6"/><path d="M14,38 a10,10 0 0,1 20,0" fill="none" stroke="#fdd835" stroke-width="6"/><path d="M21,38 a3,3 0 0,1 6,0" fill="none" stroke="#43a047" stroke-width="6"/><circle cx="8" cy="39" r="5" fill="#ffffff"/><circle cx="40" cy="39" r="5" fill="#ffffff"/></svg>',
+  '<svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><path d="M50,6 L61,38 L95,38 L68,58 L78,91 L50,71 L22,91 L32,58 L5,38 L39,38 Z" fill="#ffb300" stroke="#ffffff" stroke-width="6" stroke-linejoin="round"/></svg>',
+  '<svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><path d="M4,15 H17 M2,25 H15 M5,35 H17" fill="none" stroke="#42a5f5" stroke-width="5" stroke-linecap="round"/><circle cx="33" cy="25" r="14" fill="#ec407a" stroke="#ffffff" stroke-width="3"/><path d="M22,15 Q33,25 44,15 M22,35 Q33,25 44,35" fill="none" stroke="#ffffff" stroke-width="3"/></svg>'
+];
 var MODES = [
   { id: "shape",   tab: 0, name: "形狀鑲嵌",   desc: "把形狀放進對的洞洞裡" },
   { id: "color",   tab: 0, name: "顏色鑲嵌",   desc: "把顏色放進對的洞洞裡" },
@@ -966,7 +1024,7 @@ function loadData(key) {
   try { var s = window.localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (e) { return null; }
 }
 
-var APP_VERSION = "v6.0（2026-12-19）";
+var APP_VERSION = "v6.1（2026-12-19）";
 var settings = {
   options: 3, adaptive: true, focusColor: "red", focusShape: "circle",
   sound: true, voice: true, remind: 10,
@@ -1130,6 +1188,7 @@ function weightedSample(list, n, map) {
 function colorById(id) { var i; for (i = 0; i < COLORS.length; i++) if (COLORS[i].id === id) return COLORS[i]; return COLORS[0]; }
 function shapeById(id) { var i; for (i = 0; i < SHAPES.length; i++) if (SHAPES[i].id === id) return SHAPES[i]; return SHAPES[0]; }
 function modeById(id) { var i; for (i = 0; i < MODES.length; i++) if (MODES[i].id === id) return MODES[i]; return MODES[0]; }
+function tabCount(tab) { var i, n = 0; for (i = 0; i < MODES.length; i++) if (MODES[i].tab === tab) n++; return n; }
 function ancestorWith(el, cls) {
   var n = el;
   while (n && n !== document.body) {
@@ -1231,7 +1290,7 @@ function speak(text) {
 
 /* ---------- 全域遊戲狀態 ---------- */
 var G = {
-  screen: "home", tab: 0, mode: null, round: 0, total: 5,
+  screen: "home", tab: 0, catOpen: false, mode: null, round: 0, total: 5,
   wrongThis: 0, busy: false, selected: null,
   promptText: "", promptSpeak: "",
   dropHandler: null, pieceTap: null, choiceHandler: null,
@@ -1771,21 +1830,27 @@ function renderHome() {
   cancelPrehint();
   stopTreasureCamera();
   if (typeof stopMoveAll === "function") stopMoveAll();
-  G.screen = "home"; G.mode = null; G.selected = null; G.busy = false;
+  G.screen = "home"; G.mode = null; G.selected = null; G.busy = false; G.catOpen = false;
   $("overlayRoot").innerHTML = "";
   var html = sceneSVG(G.tab);
   html += '<div class="topbar"><div class="greet"><span class="greetmascot">' + mascotSVG("wave", 66) +
-    '</span><span>今天玩什麼呢？<small>選一個遊戲，慢慢玩，不用急</small></span></div><div>';
+    '</span><span class="greettext">今天玩什麼呢？<small>選一個遊戲，慢慢玩，不用急</small></span></div><div class="topbtns">';
+  /* 遊戲分類：集中成一顆下拉按鈕，跟其他選單按鈕同一列 */
+  html += '<div class="catwrap"><button class="catbtn" id="catBtn" data-action="cat-toggle" aria-haspopup="true" aria-expanded="false" aria-label="遊戲分類，目前是' + TABS[G.tab] + '">' +
+    '<span class="caticon">' + TAB_ICONS[G.tab] + '</span><span>' + TABS[G.tab] + '</span><span class="catchev">▼</span></button>';
+  html += '<div class="catmenu" id="catMenu" role="menu" aria-label="遊戲分類">';
+  var i;
+  for (i = 0; i < TABS.length; i++) {
+    html += '<button class="catitem' + (G.tab === i ? " on" : "") + '" data-action="tab" data-tab="' + i + '" role="menuitem">' +
+      '<span class="caticon">' + TAB_ICONS[i] + "</span><span>" + TABS[i] + '</span>' +
+      '<span class="catcount">' + tabCount(i) + ' 種</span>' +
+      '<span class="catcheck">' + (G.tab === i ? "✓" : "") + "</span></button>";
+  }
+  html += "</div></div>";
   html += '<button class="iconbtn" data-action="fullscreen" aria-label="全螢幕">⛶</button>';
   html += '<button class="iconbtn' + (settings.sound ? "" : " off") + '" data-action="sound" aria-label="聲音開關">' + (settings.sound ? "♪" : "✕") + "</button>";
   html += '<button class="iconbtn" id="gearBtn" aria-label="家長區（長按進入）">⚙</button>';
   html += "</div></div>";
-  html += '<div class="tabs">';
-  var i;
-  for (i = 0; i < TABS.length; i++) {
-    html += '<button class="tabbtn' + (G.tab === i ? " on" : "") + '" data-action="tab" data-tab="' + i + '">' + TABS[i] + "</button>";
-  }
-  html += "</div>";
   html += '<div class="specialrow">' +
     '<button class="pillbtn" data-action="stickers">★ 貼紙收集冊<span class="pillcount">' + stats.stickers.length + "</span></button>" +
     '<button class="pillbtn mission" data-action="start" data-mode="mission">生活任務卡</button>' +
@@ -1818,6 +1883,17 @@ function renderHome() {
   html += "</div></div>";
   $("app").innerHTML = html;
   bindGear();
+}
+
+/* 分類下拉選單開合（只切 class，不重畫首頁，捲動位置不跳掉） */
+function setCatMenu(open) {
+  G.catOpen = open;
+  var menu = $("catMenu"), btn = $("catBtn");
+  if (menu) menu.className = "catmenu" + (open ? " open" : "");
+  if (btn) {
+    btn.className = "catbtn" + (open ? " open" : "");
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
 }
 
 /* 家長區：長按齒輪 1.2 秒進入 */
@@ -5331,6 +5407,9 @@ document.addEventListener("touchmove", function (e) {
 document.addEventListener("mouseup", pieceUp);
 document.addEventListener("touchend", pieceUp);
 try { window.addEventListener("resize", function () { redrawLinkLines(); }); } catch (e) {}
+document.addEventListener("keydown", function (e) {
+  if ((e.keyCode === 27 || e.key === "Escape") && G.catOpen) setCatMenu(false);
+});
 
 document.addEventListener("click", function (e) {
   if (new Date().getTime() < G.suppressClickUntil) {
@@ -5338,6 +5417,8 @@ document.addEventListener("click", function (e) {
     var zone0 = ancestorWith(e.target, "dropzone");
     if (!zone0) return;
   }
+  /* 分類選單開著時，點選單外任意處只收起選單，不誤觸底下的按鈕 */
+  if (G.catOpen && !ancestorWith(e.target, "catwrap")) { setCatMenu(false); return; }
   var zone = ancestorWith(e.target, "dropzone");
   if (zone && G.screen === "game" && !ancestorWith(e.target, "piece")) {
     dropzoneTap(zone);
@@ -5356,10 +5437,14 @@ document.addEventListener("click", function (e) {
 });
 
 function handleAction(action, btn) {
-  if (action === "tab") {
+  if (action === "cat-toggle") {
+    soundPop();
+    setCatMenu(!G.catOpen);
+  } else if (action === "tab") {
     G.tab = parseInt(btn.getAttribute("data-tab"), 10);
     soundPop();
     renderHome();
+    speak(TABS[G.tab]);
   } else if (action === "start") {
     soundPop();
     startGame(btn.getAttribute("data-mode"));
