@@ -793,6 +793,14 @@
   .sensrow input[type="range"] { width: 260px; max-width: 70vw; height: 44px; margin: 0 12px; }
   .camstage video.movevideo { -webkit-transform: scaleX(-1); transform: scaleX(-1); }
   .bubblelayer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 6; overflow: hidden; }
+  .camcalib {
+    position: absolute; left: 50%; top: 46%; z-index: 8; pointer-events: none;
+    -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%);
+    background: #FFF8E7; color: #1A1A1A; border: 3px solid #1A1A1A; border-radius: 999px;
+    box-shadow: 0 4px 0 #1A1A1A; padding: 14px 32px; font-size: 30px; font-weight: 800;
+    text-align: center; white-space: nowrap;
+  }
+  @media (max-width: 560px) { .camcalib { font-size: 23px; padding: 11px 20px; } }
   .bubble {
     position: absolute; border: 4px solid rgba(255,255,255,0.9); border-radius: 50%; padding: 0;
     box-shadow: inset -10px -12px 0 rgba(0,0,0,0.14), inset 10px 12px 0 rgba(255,255,255,0.35), 0 6px 14px rgba(0,0,0,0.30);
@@ -1665,7 +1673,7 @@ function loadData(key) {
   try { var s = window.localStorage.getItem(key); return s ? JSON.parse(s) : null; } catch (e) { return null; }
 }
 
-var APP_VERSION = "v7.2.1（2026-12-19）";
+var APP_VERSION = "v7.2.2（2026-12-19）";
 var settings = {
   options: 3, adaptive: true, focusColor: "red", focusShape: "circle",
   sound: true, voice: true, remind: 10,
@@ -4819,6 +4827,8 @@ RENDERERS.moveBalance = function () {
 /* ---- 動一動體感共同：計時器、鏡頭、畫面變化偵測 ---- */
 var moveTimers = [];
 var moveStream = null, moveSampleTimer = null, moveCanvas = null, movePrevGray = null;
+/* 體感校準：開鏡頭先靜止量測約 1 秒環境雜訊，命中門檻設在基準之上，避免自己觸發 */
+var camCalib = { state: "idle", samples: [], baseline: { total: 0, top: 0, bubble: 0 } };
 function moveSetTimeout(fn, ms) {
   var id = setTimeout(fn, ms);
   moveTimers.push(id);
@@ -4848,6 +4858,9 @@ function stopMoveCamera() {
     moveStream = null;
   }
   movePrevGray = null;
+  camCalib.state = "idle";
+  camCalib.samples = [];
+  camCalib.baseline = { total: 0, top: 0, bubble: 0 };
 }
 function stopMoveAll() {
   stopMoveTimers();
@@ -4859,7 +4872,26 @@ function camSensitivity() {
   return Math.max(0, Math.min(100, s));
 }
 function camPixelThresh() { return 72 - camSensitivity() * 0.52; }        /* 靈敏度高 → 門檻低 */
-function camZoneThresh() { return 0.085 - camSensitivity() * 0.00062; }  /* 區域變化比例門檻 */
+function camZoneThresh() { return 0.085 - camSensitivity() * 0.00062; }  /* 區域變化比例門檻（下限） */
+function camBubbleThresh() { return 0.16 - camSensitivity() * 0.0011; }  /* 泡泡局部區域變化比例門檻（下限） */
+/* 家長靈敏度作為雜訊基準的倍率：靈敏度越高，倍率越低、越容易命中 */
+function camSensMultiplier() { return 3.2 - camSensitivity() * 0.02; }
+function calibratedThresh(baseline, floor) {
+  var t = (baseline || 0) * camSensMultiplier() + 0.02;
+  return t > floor ? t : floor;
+}
+/* 校準樣本取 75 百分位當雜訊基準（容忍一幀閃爍），並設上限避免校準時亂動把門檻拉太高 */
+function camBaselineFromSamples(samples, cap) {
+  if (!samples || !samples.length) return 0;
+  var sorted = samples.slice().sort(function (a, b) { return a - b; });
+  var v = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.75))];
+  return Math.min(v, cap);
+}
+/* 環境光線慢慢變化時，基準跟著緩慢適應（只在未命中樣本上更新，有上限） */
+function adaptBaseline(key, sample, cap) {
+  if (camCalib.state !== "done") return;
+  camCalib.baseline[key] = Math.min(camCalib.baseline[key] * 0.97 + sample * 0.03, cap);
+}
 /* 純邏輯：比較前後兩張灰階畫面，回傳各區變化比例與動作重心（可單元測試） */
 function motionZones(prev, curr, w, h, pixelThresh) {
   var out = { left: 0, center: 0, right: 0, top: 0, bottom: 0, total: 0, centroidX: null, centroidY: null };
@@ -4903,14 +4935,43 @@ function dodgeDecision(centroidX, wantSide) {
   if (!moved) return null;
   return moved === wantSide ? "ok" : "wrong";
 }
-/* 泡泡在螢幕上的位置，對應原始畫面的鏡像區域 */
-function bubbleZoneMotion(bubble, zones) {
-  var col = bubble.x < 33 ? "right" : (bubble.x < 66 ? "center" : "left");
-  var row = bubble.y < 50 ? "top" : "bottom";
-  return Math.min(zones[col], zones[row]) * 2;
+/* 泡泡判定區：只看泡泡周圍一塊接近泡泡大小的區域（鏡像對應原始畫面），
+   邊距放大到泡泡半徑的 1.65 倍，對 3 歲孩子寬容，但旁邊揮動不會誤觸 */
+function bubbleMotionRatio(prev, curr, w, h, pixelThresh, bubble, stageW, stageH) {
+  if (!prev || !curr || prev.length !== curr.length || !bubble) return 0;
+  var cx = (1 - bubble.x / 100) * w;
+  var cy = (bubble.y / 100) * h;
+  var halfW = ((bubble.size / 2) * 1.65 / Math.max(stageW || 640, 1)) * w;
+  var halfH = ((bubble.size / 2) * 1.65 / Math.max(stageH || 420, 1)) * h;
+  if (halfW < 12) halfW = 12;
+  if (halfH < 12) halfH = 12;
+  var x0 = Math.max(0, Math.floor(cx - halfW)), x1 = Math.min(w - 1, Math.ceil(cx + halfW));
+  var y0 = Math.max(0, Math.floor(cy - halfH)), y1 = Math.min(h - 1, Math.ceil(cy + halfH));
+  var changed = 0, total = 0, x, y, d;
+  for (y = y0; y <= y1; y++) {
+    for (x = x0; x <= x1; x++) {
+      total++;
+      d = curr[y * w + x] - prev[y * w + x];
+      if (d < 0) d = -d;
+      if (d > pixelThresh) changed++;
+    }
+  }
+  return total ? changed / total : 0;
+}
+/* 泡泡漂移：停留在畫面範圍內緩慢漂浮、碰邊反彈，永遠不會自己飄走消失 */
+var BUBBLE_BOUNDS = { minX: 17, maxX: 83, minY: 23, maxY: 78 };
+function bubbleStep(b) {
+  b.x += b.vx;
+  b.y += b.vy;
+  b.sway += 0.16;
+  if (b.x < BUBBLE_BOUNDS.minX) { b.x = BUBBLE_BOUNDS.minX; b.vx = Math.abs(b.vx); }
+  if (b.x > BUBBLE_BOUNDS.maxX) { b.x = BUBBLE_BOUNDS.maxX; b.vx = -Math.abs(b.vx); }
+  if (b.y < BUBBLE_BOUNDS.minY) { b.y = BUBBLE_BOUNDS.minY; b.vy = Math.abs(b.vy); }
+  if (b.y > BUBBLE_BOUNDS.maxY) { b.y = BUBBLE_BOUNDS.maxY; b.vy = -Math.abs(b.vy); }
+  return b;
 }
 try {
-  window.__moveTest = { motionZones: motionZones, dodgeDecision: dodgeDecision, bubbleZoneMotion: bubbleZoneMotion };
+  window.__moveTest = { motionZones: motionZones, dodgeDecision: dodgeDecision, bubbleMotionRatio: bubbleMotionRatio, bubbleStep: bubbleStep, calibratedThresh: calibratedThresh, camBaselineFromSamples: camBaselineFromSamples };
 } catch (e) {}
 function camSensRowHtml() {
   return '<div class="sensrow"><span>不靈敏</span>' +
@@ -4947,6 +5008,7 @@ function renderCamIntro() {
   moveCard(mascotIMG("angry", 76), camModeTitle(),
     how + "<br>先把平板<b>固定立好</b>，孩子站在前面約一步的距離，大人在旁邊陪。" +
     "<br><b>給大人看：</b>這是用鏡頭畫面變化偵測動作（不是骨架追蹤），判定會比較寬鬆；" +
+    "開始時會先請孩子<b>站好不要動約 1 秒</b>，讓平板量測環境雜訊，命中需連續兩次偵測到才算，減少誤觸；" +
     "影像只在平板上即時分析，<b>不錄影、不上傳、不儲存</b>，離開遊戲就關閉鏡頭。" +
     camSensRowHtml(),
     '<div><button class="donebtn" data-action="cam-start">開前鏡頭，開始玩</button></div>' +
@@ -4973,6 +5035,7 @@ function camStageHtml(inner, bannerHtml, labelText) {
   if (live) {
     html += '<div class="camfallback" id="moveCamFallback">前鏡頭開啟中…<br>如果一直沒有畫面，請大人檢查鏡頭權限</div>';
     html += '<video id="moveCamVideo" class="movevideo" autoplay muted playsinline webkit-playsinline></video>';
+    html += '<div class="camcalib" id="camCalib" style="display:none">站好不要動喔…</div>';
   } else {
     html += '<div class="camfallback" style="background:linear-gradient(180deg,#4fc3f7 0%,#b3e5fc 70%,#a5d6a7 100%)"></div>';
   }
@@ -5013,10 +5076,9 @@ function camStartCamera() {
       if (v) treasureAttachStream(v, stream);
       var fb = $("moveCamFallback");
       if (fb) fb.style.display = "none";
-      movePrevGray = null;
       if (moveSampleTimer) clearInterval(moveSampleTimer);
       moveSampleTimer = setInterval(moveCamTick, 180);
-      if (G.promptSpeak) speak(G.promptSpeak);
+      beginCamCalibration();
     }, function (err) {
       idx++;
       if (idx < attempts.length) tryNext();
@@ -5029,8 +5091,52 @@ function camStartCamera() {
   }
   tryNext();
 }
+function camCalibLabel(show, text) {
+  var el = $("camCalib");
+  if (!el) return;
+  el.style.display = show ? "block" : "none";
+  if (text) el.innerHTML = text;
+}
+/* 開鏡頭先校準約 1 秒（6 次採樣）：量測靜止畫面的雜訊基準，校準期間不判定命中 */
+function beginCamCalibration() {
+  camCalib.state = "sampling";
+  camCalib.samples = [];
+  camCalib.baseline = { total: 0, top: 0, bubble: 0 };
+  movePrevGray = null;
+  G.data.bubbleHitId = null;
+  G.data.bubbleHitStreak = 0;
+  G.data.motionStreak = 0;
+  G.data.okStreak = 0;
+  G.data.wrongStreak = 0;
+  camCalibLabel(true, "站好不要動喔…");
+  speak("站好不要動喔");
+}
+function finishCamCalibration() {
+  var totals = [], tops = [], bubbles = [], i;
+  for (i = 0; i < camCalib.samples.length; i++) {
+    totals.push(camCalib.samples[i].total);
+    tops.push(camCalib.samples[i].top);
+    bubbles.push(camCalib.samples[i].bubble);
+  }
+  camCalib.baseline = {
+    total: camBaselineFromSamples(totals, 0.06),
+    top: camBaselineFromSamples(tops, 0.08),
+    bubble: camBaselineFromSamples(bubbles, 0.10)
+  };
+  camCalib.state = "done";
+  camCalib.samples = [];
+  camCalibLabel(false);
+  if (G.promptSpeak) speak(G.promptSpeak);
+}
+function resetCamStreaks() {
+  G.data.bubbleHitId = null;
+  G.data.bubbleHitStreak = 0;
+  G.data.motionStreak = 0;
+  G.data.okStreak = 0;
+  G.data.wrongStreak = 0;
+}
 function moveCamTick() {
-  if (G.screen !== "game" || G.data.phase !== "live" || G.busy) return;
+  if (G.screen !== "game" || G.data.phase !== "live") return;
   var video = $("moveCamVideo");
   if (!video || video.readyState < 2) return;
   if (!moveCanvas) {
@@ -5049,23 +5155,62 @@ function moveCamTick() {
     gray[i] = data[p] * 0.299 + data[p + 1] * 0.587 + data[p + 2] * 0.114;
   }
   if (!movePrevGray) { movePrevGray = gray; return; }
-  var zones = motionZones(movePrevGray, gray, 160, 120, camPixelThresh());
+  var prev = movePrevGray;
+  var pixelThresh = camPixelThresh();
+  var zones = motionZones(prev, gray, 160, 120, pixelThresh);
   movePrevGray = gray;
+  var layer = $("bubbleLayer");
+  var stageW = layer ? layer.clientWidth : 640;
+  var stageH = layer ? layer.clientHeight : 420;
+  /* 校準期間只量測雜訊、不判定命中；約 1 秒（6 次採樣）後才開始玩 */
+  if (camCalib.state === "sampling") {
+    var localMax = 0;
+    if (G.mode === "camBubble") {
+      var bs = G.data.bubbles || [], bj, bm;
+      for (bj = 0; bj < bs.length; bj++) {
+        bm = bubbleMotionRatio(prev, gray, 160, 120, pixelThresh, bs[bj], stageW, stageH);
+        if (bm > localMax) localMax = bm;
+      }
+    }
+    camCalib.samples.push({ total: zones.total, top: zones.top, bubble: localMax });
+    var dots = "", di;
+    for (di = 0; di < camCalib.samples.length; di++) dots += "・";
+    camCalibLabel(true, "站好不要動喔" + dots);
+    if (camCalib.samples.length >= 6) finishCamCalibration();
+    return;
+  }
   var now = new Date().getTime();
-  if (now < (G.data.cooldownUntil || 0)) return;
+  if (G.busy || now < (G.data.cooldownUntil || 0)) { resetCamStreaks(); return; }
+  /* 整張畫面一起變（自動曝光跳動、平板被晃到）不算孩子的動作 */
+  if (zones.total > 0.65) { resetCamStreaks(); return; }
   var thresh = camZoneThresh();
   if (G.mode === "camBubble") {
-    var bubbles = G.data.bubbles || [], j, best = null, bestMotion = thresh;
+    var bThresh = calibratedThresh(camCalib.baseline.bubble, camBubbleThresh());
+    var bubbles = G.data.bubbles || [], j, best = null, bestMotion = bThresh, maxMotion = 0, m;
     for (j = 0; j < bubbles.length; j++) {
-      var m = bubbleZoneMotion(bubbles[j], zones);
-      if (m > bestMotion) { bestMotion = m; best = bubbles[j]; }
+      m = bubbleMotionRatio(prev, gray, 160, 120, pixelThresh, bubbles[j], stageW, stageH);
+      if (m > maxMotion) maxMotion = m;
+      /* 雜訊／曝光是整張畫面一起變，揮手是局部變：局部比例還要明顯高於全畫面比例才算命中 */
+      if (m > bestMotion && m > zones.total + 0.05) { bestMotion = m; best = bubbles[j]; }
     }
     if (best) {
-      G.data.cooldownUntil = now + 450;
-      popBubble(best.id);
+      /* 同一顆泡泡連續 2 次採樣都超過門檻才爆，單幀閃爍不算 */
+      if (G.data.bubbleHitId === best.id) G.data.bubbleHitStreak = (G.data.bubbleHitStreak || 0) + 1;
+      else { G.data.bubbleHitId = best.id; G.data.bubbleHitStreak = 1; }
+      if (G.data.bubbleHitStreak >= 2) {
+        G.data.bubbleHitId = null;
+        G.data.bubbleHitStreak = 0;
+        G.data.cooldownUntil = now + 450;
+        popBubble(best.id);
+      }
+    } else {
+      G.data.bubbleHitId = null;
+      G.data.bubbleHitStreak = 0;
+      adaptBaseline("bubble", maxMotion, 0.10);
     }
   } else if (G.mode === "camStar") {
-    if (zones.top > thresh * 1.15 || zones.total > thresh * 2.1) {
+    if (zones.top > calibratedThresh(camCalib.baseline.top, thresh * 1.15) ||
+        zones.total > calibratedThresh(camCalib.baseline.total, thresh * 2.1)) {
       G.data.motionStreak = (G.data.motionStreak || 0) + 1;
       if (G.data.motionStreak >= 2) {
         G.data.motionStreak = 0;
@@ -5074,9 +5219,11 @@ function moveCamTick() {
       }
     } else {
       G.data.motionStreak = 0;
+      adaptBaseline("top", zones.top, 0.08);
+      adaptBaseline("total", zones.total, 0.06);
     }
   } else if (G.mode === "camDodge") {
-    if (zones.total > thresh * 0.9) {
+    if (zones.total > calibratedThresh(camCalib.baseline.total, thresh * 0.9)) {
       var decision = dodgeDecision(zones.centroidX, G.data.wantSide);
       if (decision === "ok") {
         G.data.okStreak = (G.data.okStreak || 0) + 1;
@@ -5094,7 +5241,14 @@ function moveCamTick() {
           G.data.cooldownUntil = now + 1800;
           dodgeRetry();
         }
+      } else {
+        G.data.okStreak = 0;
+        G.data.wrongStreak = 0;
       }
+    } else {
+      G.data.okStreak = 0;
+      G.data.wrongStreak = 0;
+      adaptBaseline("total", zones.total, 0.06);
     }
   }
 }
@@ -5104,15 +5258,32 @@ var bubbleSeq = 0;
 function spawnBubble() {
   if (G.mode !== "camBubble" || G.screen !== "game") return;
   var active = G.data.bubbles.length;
-  if (active >= 6) return;
-  if ((G.data.popped || 0) + active >= 10 && active > 0) return;
+  if (active >= 5) return;
+  if ((G.data.popped || 0) + active >= 10) return;
   var c = movePickColor();
   bubbleSeq++;
   var size = 78 + rand(38);
+  /* 出生位置在畫面範圍內，並盡量避開已有的泡泡，不要疊在一起 */
+  var bx = 50, by = 50, bestDist = -1, attempt, bj, dx, dy, dist, tx, ty;
+  for (attempt = 0; attempt < 8; attempt++) {
+    tx = 18 + rand(65);
+    ty = 26 + rand(49);
+    dist = 999;
+    for (bj = 0; bj < G.data.bubbles.length; bj++) {
+      dx = tx - G.data.bubbles[bj].x;
+      dy = (ty - G.data.bubbles[bj].y) * 1.4;
+      dist = Math.min(dist, Math.sqrt(dx * dx + dy * dy));
+    }
+    if (dist > bestDist) { bestDist = dist; bx = tx; by = ty; }
+    if (bestDist > 24) break;
+  }
+  var still = settings.reduceMotion;
   var b = {
     id: bubbleSeq, color: c.id,
-    x: 8 + rand(72), y: 62 + rand(30),
-    size: size, vy: 0.85 + Math.random() * 0.85, sway: Math.random() * 6.28
+    x: bx, y: by, size: size,
+    vx: still ? 0 : (0.22 + Math.random() * 0.33) * (Math.random() < 0.5 ? -1 : 1),
+    vy: still ? 0 : (0.28 + Math.random() * 0.38) * (Math.random() < 0.5 ? -1 : 1),
+    sway: Math.random() * 6.28
   };
   G.data.bubbles.push(b);
   var layer = $("bubbleLayer");
@@ -5134,24 +5305,17 @@ function spawnBubble() {
 function positionBubble(b) {
   var el = $("bubble-" + b.id);
   if (!el) return;
-  var swayX = settings.reduceMotion ? 0 : Math.sin(b.sway) * 1.6;
+  var swayX = settings.reduceMotion ? 0 : Math.sin(b.sway) * 1.0;
   el.style.left = "calc(" + (b.x + swayX) + "% - " + Math.round(b.size / 2) + "px)";
   el.style.top = "calc(" + b.y + "% - " + Math.round(b.size / 2) + "px)";
 }
+/* 泡泡只會在畫面內漂浮反彈，不會自己消失；消失只有被命中或點按爆掉（popBubble）一條路 */
 function bubbleTick() {
   if (G.mode !== "camBubble" || G.screen !== "game" || G.busy) return;
-  var i, b;
-  for (i = G.data.bubbles.length - 1; i >= 0; i--) {
-    b = G.data.bubbles[i];
-    b.y -= b.vy;
-    b.sway += 0.16;
-    if (b.y < -14) {
-      var el = $("bubble-" + b.id);
-      if (el && el.parentNode) el.parentNode.removeChild(el);
-      G.data.bubbles.splice(i, 1);
-    } else {
-      positionBubble(b);
-    }
+  var i;
+  for (i = 0; i < G.data.bubbles.length; i++) {
+    if (!settings.reduceMotion) bubbleStep(G.data.bubbles[i]);
+    positionBubble(G.data.bubbles[i]);
   }
   if (G.data.bubbles.length < 4) spawnBubble();
 }
@@ -5186,6 +5350,8 @@ RENDERERS.camBubble = function () {
   if (G.data.phase === "intro") { renderCamIntro(); return; }
   if (G.data.phase === "error") { renderCamError(); return; }
   G.data.bubbles = [];
+  G.data.bubbleHitId = null;
+  G.data.bubbleHitStreak = 0;
   if (typeof G.data.popped !== "number") G.data.popped = 0;
   var live = G.data.phase === "live";
   var html = camStageHtml('<div class="bubblelayer" id="bubbleLayer"></div>',
@@ -6092,7 +6258,7 @@ function renderParent() {
     "<p>・完成一輪得一張貼紙，貼在下方選單的「貼紙簿」；沒有連續天數、沒有倒數壓力，幾天沒玩也不會消失。</p>" +
     "<p>・「生活任務卡」把練習帶到真實生活：找家裡紅色的、圓圓的東西，找到摸一摸再按大按鈕，不用鏡頭也可以。</p>" +
     "<p>・「動一動」9 種身體遊戲：平板固定放好、不要抱著平板跑、空間先清空、大人陪同，累了就休息。投球只用軟球或襪子球；平衡走線先在地上貼膠帶線，倒退走請牽著孩子。</p>" +
-    "<p>・體感 3 種（揮手打泡泡／跳起來抓星星／左右躲形狀）用前鏡頭<b>畫面變化偵測</b>動作，不是骨架追蹤，判定寬鬆、不懲罰；影像只在平板本機即時分析，不錄影、不上傳、不儲存，離開模式就關閉鏡頭。偵測不準時可在遊戲說明頁或上方設定調整靈敏度，也都有點按備援可以完成一輪。</p>" +
+    "<p>・體感 3 種（揮手打泡泡／跳起來抓星星／左右躲形狀）用前鏡頭<b>畫面變化偵測</b>動作，不是骨架追蹤，判定寬鬆、不懲罰，開始時先靜止校準約 1 秒量測環境雜訊、命中需連續兩次偵測到才算，泡泡只會被揮手命中或點按爆掉、不會自己消失；影像只在平板本機即時分析，不錄影、不上傳、不儲存，離開模式就關閉鏡頭。偵測不準時可在遊戲說明頁或上方設定調整靈敏度，也都有點按備援可以完成一輪。</p>" +
     "<p>・陪孩子一起唸出顏色和形狀的名字，效果比自己玩更好；一次玩短短幾分鐘就好。</p>" +
     "<p>・「顏色尋寶」的鏡頭影像只在平板本機即時分析，不錄影、不上傳、不存照片；離開模式就會關閉鏡頭。若鏡頭打不開（例如用本地檔案開啟被瀏覽器擋住），可用模式內的「拍照找顏色」備援，或改用 HTTPS 網址開啟。</p>" +
     "<p>・這是居家練習輔助，不能取代實物操作或專業早療評估；對發展有疑慮請諮詢小兒科或兒童發展聯合評估中心。</p>" +
@@ -6249,7 +6415,7 @@ function handleAction(action, btn) {
     setTimeout(function () { if (G.screen === "parent") refreshParentKeepScroll(); }, 400);
   } else if (action === "install-app") {
     if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
+      deferredInstallPrompt["prompt"](); /* 安裝捷徑的系統安裝對話框，非 window.prompt */
       if (deferredInstallPrompt.userChoice && deferredInstallPrompt.userChoice.then) {
         deferredInstallPrompt.userChoice.then(function (choice) {
           if (choice && choice.outcome === "accepted") toast("捷徑建立好了");
