@@ -38,6 +38,15 @@ button:active{transform:translateY(4px);box-shadow:0 3px 0 #a9438c}
 #restOverlay{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:#24164bd9;text-align:center}
 #restOverlay .rest{font-size:clamp(28px,6vw,70px);font-weight:1000}
 #debug{position:absolute;left:3%;top:13%;font-size:12px;color:#fff;background:#180d45aa;padding:6px 9px;border-radius:8px;z-index:6;display:none}
+
+#gearBtn{position:absolute;top:2.5%;right:3%;z-index:12;width:52px;height:52px;border-radius:50%;background:#281c5ecc;border:2px solid #ffffff66;color:#fff;font-size:26px;padding:0;box-shadow:none}
+#settings{position:absolute;top:11%;right:3%;z-index:12;width:min(340px,86vw);background:#24164bee;border:2px solid #ffffff55;border-radius:22px;padding:18px;display:none;color:#fff}
+#settings h2{margin:0 0 12px;font-size:20px}
+#settings label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-weight:800;font-size:15px}
+#settings input[type=number]{width:72px;font-size:16px;padding:6px;border-radius:10px;border:2px solid #ffffff55;background:#ffffff18;color:#fff;text-align:center}
+#settings input[type=checkbox]{width:24px;height:24px}
+#settings .row{display:flex;gap:8px;margin-top:14px}
+#settings .row button{flex:1;font-size:15px;padding:.6em}
 @media(orientation:portrait){#mission{top:12%}#mascot{bottom:10%;width:22vw}#progress{width:58%}}
 </style>
 </head>
@@ -52,7 +61,15 @@ button:active{transform:translateY(4px);box-shadow:0 3px 0 #a9438c}
   <div id="toast">太棒了！✨</div>
   <div id="progress"><div id="bar"></div></div>
   <div id="debug">等待鏡頭…</div>
-  <button id="pauseBtn">Ⅱ 暫停</button>
+  
+<button id="gearBtn" aria-label="設定">⚙️</button>
+<div id="settings">
+<h2>⚙️ 設定</h2>
+<label>顯示骨架線 <input type="checkbox" id="skelToggle"></label>
+<div id="roundTimes"></div>
+<div class="row"><button id="saveSettings">儲存</button><button id="closeSettings" class="secondary">關閉</button></div>
+</div>
+<button id="pauseBtn">Ⅱ 暫停</button>
   <div id="restOverlay"><div><div class="rest">休息一下 🌙</div><p>拍拍手，喝口水，準備下一趟冒險！</p><button id="continueBtn">繼續探險</button></div></div>
   <div id="centerCard">
     <div class="panel" id="startPanel">
@@ -140,6 +157,30 @@ function tick(now){
 function nextRound(){round++;if(round>=rounds.length){finish();return}setRound()}
 function finish(){running=false;cancelAnimationFrame(raf);$('#centerCard').style.display='flex';$('#startPanel').style.display='none';$('#endPanel').style.display='block';$('#finalText').textContent=`你和家人一起收集了 ${score} 顆星星！今天每個人都是超級探險家！`;$('#pauseBtn').style.display='none'}
 async function start(){ $('#centerCard').style.display='none';await initCamera();score=0;round=0;totalTime=0;$('#score').textContent='⭐ 0';running=true;paused=false;$('#pauseBtn').style.display='block';setRound();tick.prev=performance.now();raf=requestAnimationFrame(tick)}
+
+// ---- settings: skeleton toggle + per-round duration ----
+let showSkeleton=false;
+try{const saved=JSON.parse(localStorage.getItem('starSettings')||'{}');
+ if(typeof saved.showSkeleton==='boolean')showSkeleton=saved.showSkeleton;
+ if(Array.isArray(saved.durations))saved.durations.forEach((d,i)=>{if(rounds[i]&&d>=5&&d<=120)rounds[i].duration=d});
+}catch(e){}
+function drawSkeleton(){if(!showSkeleton)return;const lm=getLandmarks();if(!lm)return;
+ const links=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[0,11],[0,12]];
+ const X=v=>(1-v)*innerWidth, Y=v=>v*innerHeight;
+ ctx.save();ctx.strokeStyle='rgba(112,232,239,.85)';ctx.lineWidth=4;ctx.lineCap='round';
+ links.forEach(([a,b])=>{if(lm[a]&&lm[b]){ctx.beginPath();ctx.moveTo(X(lm[a].x),Y(lm[a].y));ctx.lineTo(X(lm[b].x),Y(lm[b].y));ctx.stroke()}});
+ ctx.fillStyle='#ffe36e';[0,11,12,13,14,15,16,23,24,25,26,27,28].forEach(i=>{if(lm[i]){ctx.beginPath();ctx.arc(X(lm[i].x),Y(lm[i].y),6,0,Math.PI*2);ctx.fill()}});
+ ctx.restore()}
+const _draw=draw;draw=function(){_draw();drawSkeleton()};
+function renderSettings(){$('#skelToggle').checked=showSkeleton;
+ $('#roundTimes').innerHTML=rounds.map((r,i)=>`<label>${r.name}（秒）<input type="number" min="5" max="120" step="1" value="${r.duration}" data-round="${i}"></label>`).join('')}
+$('#gearBtn').addEventListener('click',()=>{const s=$('#settings');const open=s.style.display!=='block';s.style.display=open?'block':'none';if(open)renderSettings()});
+$('#closeSettings').addEventListener('click',()=>{$('#settings').style.display='none'});
+$('#skelToggle').addEventListener('change',e=>{showSkeleton=e.target.checked});
+$('#saveSettings').addEventListener('click',()=>{
+ document.querySelectorAll('#roundTimes input').forEach(inp=>{const i=+inp.dataset.round;const v=Math.max(5,Math.min(120,+inp.value||rounds[i].duration));rounds[i].duration=v;inp.value=v});
+ try{localStorage.setItem('starSettings',JSON.stringify({showSkeleton,durations:rounds.map(r=>r.duration)}))}catch(e){}
+ $('#settings').style.display='none';say('設定好了！⚙️')});
 $('#startBtn').addEventListener('click',start);
 $('#againBtn').addEventListener('click',()=>{ $('#centerCard').style.display='flex';$('#endPanel').style.display='none';$('#startPanel').style.display='block';$('#cameraStatus').textContent='鏡頭仍可使用，按下開始即可再玩一次。';});
 $('#pauseBtn').addEventListener('click',()=>{paused=!paused;$('#pauseBtn').textContent=paused?'▶ 繼續':'Ⅱ 暫停';if(!paused){roundStart=performance.now()}});
