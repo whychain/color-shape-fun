@@ -47,6 +47,14 @@ button:active{transform:translateY(4px);box-shadow:0 3px 0 #a9438c}
 #settings input[type=checkbox]{width:24px;height:24px}
 #settings .row{display:flex;gap:8px;margin-top:14px}
 #settings .row button{flex:1;font-size:15px;padding:.6em}
+
+#rewardOverlay{position:absolute;inset:0;z-index:15;display:none;align-items:center;justify-content:center;background:#24164be8;text-align:center;padding:4vw}
+#rewardOverlay .panel{width:min(620px,94vw)}
+#rewardStage{font-size:clamp(52px,10vw,110px);min-height:1.4em;margin:10px 0}
+#rewardGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:330px;margin:12px auto}
+#rewardGrid button{font-size:34px;padding:.35em;border-radius:18px}
+#scratch{position:relative;width:min(420px,84vw);height:150px;margin:12px auto;border-radius:20px;background:linear-gradient(120deg,#9a7bff,#ff75b8);display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:1000;overflow:hidden;touch-action:none}
+#scratchCover{position:absolute;inset:0;background:repeating-linear-gradient(45deg,#cfd4ff,#aeb6f5 12px,#cfd4ff 24px);color:#3a2a7a;display:flex;align-items:center;justify-content:center;font-size:24px}
 @media(orientation:portrait){#mission{top:12%}#mascot{bottom:10%;width:22vw}#progress{width:58%}}
 </style>
 </head>
@@ -71,7 +79,15 @@ button:active{transform:translateY(4px);box-shadow:0 3px 0 #a9438c}
 </div>
 <button id="pauseBtn">Ⅱ 暫停</button>
   <div id="restOverlay"><div><div class="rest">休息一下 🌙</div><p>拍拍手，喝口水，準備下一趟冒險！</p><button id="continueBtn">繼續探險</button></div></div>
-  <div id="centerCard">
+  
+<div id="rewardOverlay"><div class="panel">
+<h1 id="rewardTitle">🎁 獎勵時間！</h1>
+<p id="rewardHint">過關 5 次，選一個獎勵玩！</p>
+<div id="rewardStage"></div>
+<div id="rewardGrid"></div>
+<button id="rewardBtn">開始</button>
+</div></div>
+<div id="centerCard">
     <div class="panel" id="startPanel">
       <h1>星星探險隊</h1>
       <p>和粉紅女孩一起出發！<br>原地跑、跳一跳、左右閃、蹲下來，<br>把星星能量收進口袋吧！</p>
@@ -155,7 +171,7 @@ function tick(now){
  draw();raf=requestAnimationFrame(tick);
 }
 function nextRound(){round++;if(round>=rounds.length){finish();return}setRound()}
-function finish(){running=false;cancelAnimationFrame(raf);$('#centerCard').style.display='flex';$('#startPanel').style.display='none';$('#endPanel').style.display='block';$('#finalText').textContent=`你和家人一起收集了 ${score} 顆星星！今天每個人都是超級探險家！`;$('#pauseBtn').style.display='none'}
+function finish(){running=false;cancelAnimationFrame(raf);maybeReward(showEnd);return;function showEnd(){$('#centerCard').style.display='flex';$('#startPanel').style.display='none';$('#endPanel').style.display='block';$('#finalText').textContent=`你和家人一起收集了 ${score} 顆星星！今天每個人都是超級探險家！`;$('#pauseBtn').style.display='none'}}
 async function start(){ $('#centerCard').style.display='none';await initCamera();score=0;round=0;totalTime=0;$('#score').textContent='⭐ 0';running=true;paused=false;$('#pauseBtn').style.display='block';setRound();tick.prev=performance.now();raf=requestAnimationFrame(tick)}
 
 // ---- settings: skeleton toggle + per-round duration ----
@@ -181,6 +197,52 @@ $('#saveSettings').addEventListener('click',()=>{
  document.querySelectorAll('#roundTimes input').forEach(inp=>{const i=+inp.dataset.round;const v=Math.max(5,Math.min(120,+inp.value||rounds[i].duration));rounds[i].duration=v;inp.value=v});
  try{localStorage.setItem('starSettings',JSON.stringify({showSkeleton,durations:rounds.map(r=>r.duration)}))}catch(e){}
  $('#settings').style.display='none';say('設定好了！⚙️')});
+
+// ---- reward every 5 clears, rotating 5 reward games, always win ----
+let clearCount=0,rewardIdx=0;
+try{const s=JSON.parse(localStorage.getItem('starReward')||'{}');clearCount=s.clearCount||0;rewardIdx=s.rewardIdx||0}catch(e){}
+function saveReward(){try{localStorage.setItem('starReward',JSON.stringify({clearCount,rewardIdx}))}catch(e){}}
+const rewardGames=[
+ {name:'🎰 星星拉霸',hint:'按開始，轉出星星！'},
+ {name:'🎁 九宮格抽抽樂',hint:'點一個格子，看看有什麼！'},
+ {name:'✨ 刮刮樂',hint:'用手指刮開看看！'},
+ {name:'🥚 扭蛋機',hint:'按開始，扭一顆蛋！'},
+ {name:'🔨 敲金蛋',hint:'點金蛋敲開它！'}];
+function maybeReward(done){
+ clearCount++;saveReward();
+ if(clearCount%5!==0){done();return}
+ const g=rewardGames[rewardIdx%rewardGames.length];rewardIdx++;saveReward();
+ $('#rewardTitle').textContent=g.name;$('#rewardHint').textContent=g.hint+'（已過關 '+clearCount+' 次）';
+ const stage=$('#rewardStage'),grid=$('#rewardGrid'),btn=$('#rewardBtn');
+ stage.innerHTML='';grid.innerHTML='';btn.style.display='inline-block';btn.textContent='開始';btn.disabled=false;
+ $('#rewardOverlay').style.display='flex';
+ const prizes=['⭐','🌟','💫','✨','🎀','🌈'];
+ const win=()=>{const n=3+Math.floor(Math.random()*5);updateScore(n);say('得到 '+n+' 顆星星！🎉');burst(innerWidth/2,innerHeight/2);
+   btn.style.display='inline-block';btn.textContent='領取獎勵 ⭐'+n;btn.disabled=false;
+   btn.onclick=()=>{$('#rewardOverlay').style.display='none';done()}};
+ if(g.name.includes('九宮格')){
+   btn.style.display='none';
+   for(let i=0;i<9;i++){const b=document.createElement('button');b.textContent='❓';
+     b.onclick=()=>{b.textContent=prizes[Math.floor(Math.random()*prizes.length)];stage.textContent='🎉';win()};grid.appendChild(b)}
+ }else if(g.name.includes('刮刮樂')){
+   btn.style.display='none';
+   stage.innerHTML='<div id="scratch"><span>⭐⭐⭐</span><div id="scratchCover">刮一刮 👆</div></div>';
+   const cover=stage.querySelector('#scratchCover');let moves=0;
+   const scratchMove=e=>{moves++;cover.style.opacity=Math.max(0,1-moves/28);if(moves>=28&&cover.style.display!=='none'){cover.style.display='none';win()}};
+   cover.addEventListener('pointermove',scratchMove);cover.addEventListener('touchmove',scratchMove,{passive:true});
+ }else if(g.name.includes('金蛋')){
+   btn.style.display='none';stage.innerHTML='<span id="egg" style="cursor:pointer">🥚</span>';
+   let taps=0;const egg=stage.querySelector('#egg');
+   egg.onclick=()=>{taps++;egg.textContent=['🥚','🐣','🐥'][Math.min(2,taps)];if(taps>=3)win()};
+ }else{
+   stage.textContent=g.name.includes('拉霸')?'⭐ ⭐ ⭐':'🥚';
+   btn.onclick=()=>{btn.disabled=true;let n=0;
+     const iv=setInterval(()=>{stage.textContent=g.name.includes('拉霸')
+       ?prizes[Math.floor(Math.random()*prizes.length)]+' '+prizes[Math.floor(Math.random()*prizes.length)]+' '+prizes[Math.floor(Math.random()*prizes.length)]
+       :['🥚','🟡','🔵','🟣','🩷'][Math.floor(Math.random()*5)];
+       if(++n>14){clearInterval(iv);stage.textContent=g.name.includes('拉霸')?'⭐ ⭐ ⭐':'🎀';win()}},90)};
+ }
+}
 $('#startBtn').addEventListener('click',start);
 $('#againBtn').addEventListener('click',()=>{ $('#centerCard').style.display='flex';$('#endPanel').style.display='none';$('#startPanel').style.display='block';$('#cameraStatus').textContent='鏡頭仍可使用，按下開始即可再玩一次。';});
 $('#pauseBtn').addEventListener('click',()=>{paused=!paused;$('#pauseBtn').textContent=paused?'▶ 繼續':'Ⅱ 暫停';if(!paused){roundStart=performance.now()}});
