@@ -149,33 +149,33 @@ body.playing:not(.cam-mode) .stage{
 .stage.camera #gameVideo{display:block}
 .stage canvas#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .stage canvas#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-.timebar{position:absolute;top:0;left:0;right:0;height:13px;background:rgba(16,20,24,.45);z-index:7;pointer-events:none}
+.timebar{position:absolute;top:0;left:0;right:0;height:6px;background:rgba(16,20,24,.45);z-index:7;pointer-events:none}
 .timebar i{display:block;height:100%;background:linear-gradient(90deg,#7FD1AE,#F2C230);width:100%}
-.hud-overlay{position:absolute;top:20px;left:12px;right:12px;display:flex;align-items:flex-start;gap:10px;z-index:6;pointer-events:none}
+.hud-overlay{position:absolute;top:8px;left:8px;right:8px;display:flex;align-items:flex-start;gap:8px;z-index:6;pointer-events:none}
 .hud-left{display:flex;flex-direction:column;gap:7px;align-items:flex-start}
-.hud-title{font-size:clamp(15px,2.2vw,21px);font-weight:900;background:rgba(255,253,244,.88);border:3px solid var(--ink);border-radius:999px;padding:3px 15px;box-shadow:0 3px 0 var(--ink)}
-.score-chip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,253,244,.92);border:3.5px solid var(--ink);border-radius:999px;padding:4px 18px 4px 12px;font-weight:900;font-size:clamp(19px,3vw,27px);box-shadow:0 4px 0 var(--ink);line-height:1.15}
-.score-chip .star-ico{font-size:clamp(26px,4vw,38px);text-shadow:2px 2px 0 rgba(34,32,26,.35)}
+.hud-title{display:none}
+.score-chip{display:inline-flex;align-items:center;gap:5px;background:rgba(255,253,244,.78);border:2.5px solid rgba(34,32,26,.85);border-radius:999px;padding:2px 13px 2px 9px;font-weight:900;font-size:clamp(15px,2.2vw,23px);box-shadow:0 2px 0 rgba(34,32,26,.8);line-height:1.15}
+.score-chip .star-ico{font-size:clamp(20px,3vw,30px);text-shadow:2px 2px 0 rgba(34,32,26,.35)}
 .hud-right{margin-left:auto;display:flex;align-items:center;gap:8px;pointer-events:auto}
-.time-chip{display:inline-flex;align-items:center;background:rgba(255,253,244,.92);border:3.5px solid var(--ink);border-radius:999px;padding:6px 16px;font-weight:900;font-size:clamp(17px,2.6vw,23px);box-shadow:0 4px 0 var(--ink)}
-.hud-btn{min-height:44px;padding:6px 15px;border:3px solid var(--ink);border-radius:999px;background:rgba(255,253,244,.92);font-size:15.5px;font-weight:900;box-shadow:0 3px 0 var(--ink)}
+.time-chip{display:inline-flex;align-items:center;background:rgba(255,253,244,.78);border:2.5px solid rgba(34,32,26,.85);border-radius:999px;padding:4px 12px;font-weight:900;font-size:clamp(14px,2vw,20px);box-shadow:0 2px 0 rgba(34,32,26,.8)}
+.hud-btn{min-height:38px;padding:4px 12px;border:2.5px solid rgba(34,32,26,.85);border-radius:999px;background:rgba(255,253,244,.78);font-size:13.5px;font-weight:900;box-shadow:0 2px 0 rgba(34,32,26,.8);white-space:nowrap}
 .hud-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.hud-btn.pink{background:rgba(246,166,193,.95)}
+.hud-btn.pink{background:rgba(246,166,193,.85)}
 /* 全螢幕大按鈕：固定在舞台右下角，遊戲中隨時看得到、按得到（手機也不藏） */
 .fs-btn{
-  position:absolute;right:14px;bottom:14px;z-index:9;
-  min-height:60px;padding:13px 28px;border:3.5px solid var(--ink);border-radius:999px;
-  background:var(--mustard);color:var(--ink);font-size:21px;font-weight:900;
-  box-shadow:0 5px 0 var(--ink);
+  position:absolute;right:8px;bottom:8px;z-index:9;
+  min-height:42px;padding:6px 16px;border:2.5px solid rgba(34,32,26,.85);border-radius:999px;
+  background:rgba(242,194,48,.88);color:var(--ink);font-size:14.5px;font-weight:900;
+  box-shadow:0 2px 0 rgba(34,32,26,.8);
 }
 .fs-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .fs-btn.attention{animation:fsPulse .85s ease-in-out 3}
 @keyframes fsPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
 #fsHint{
-  position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:10;display:none;
+  position:absolute;left:50%;bottom:58px;transform:translateX(-50%);z-index:10;display:none;
   width:max-content;max-width:min(92%,580px);cursor:pointer;
   background:rgba(255,253,244,.97);border:3.5px solid var(--ink);border-radius:20px;
-  padding:14px 22px;font-size:17.5px;font-weight:800;line-height:1.6;text-align:center;
+  padding:10px 16px;font-size:15px;font-weight:800;line-height:1.55;text-align:center;
   box-shadow:5px 5px 0 rgba(34,32,26,.9);
 }
 #fsHint.on{display:block}
@@ -186,26 +186,31 @@ body.playing:not(.cam-mode) .stage{
   .time-chip{padding:4px 12px;font-size:16px}
   .score-chip{font-size:18px;padding:2px 14px 2px 9px}
   .score-chip .star-ico{font-size:25px}
-  .command{top:64px;font-size:19px;padding:5px 18px}
-  .hud-overlay{top:16px}
-  .fs-btn{right:9px;bottom:9px;min-height:54px;padding:11px 21px;font-size:18px}
-  #fsHint{bottom:78px;font-size:16px;padding:12px 17px}
+  .command{top:50px;font-size:18px;padding:3px 16px;max-width:92%}
+  .hud-overlay{top:8px}
+  .fs-btn{right:8px;bottom:8px;min-height:42px;padding:6px 14px;font-size:14px}
+  #fsHint{bottom:58px;font-size:14.5px;padding:9px 14px}
+  #noPerson{top:92px}
 }
 .command{
-  position:absolute;top:clamp(58px,11%,92px);left:50%;transform:translateX(-50%);
-  background:rgba(255,253,244,.9);border:3.5px solid var(--ink);border-radius:999px;
-  padding:8px 30px;font-size:clamp(21px,4.4vw,40px);font-weight:900;white-space:nowrap;
-  box-shadow:0 4px 0 var(--ink);max-width:94%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:5;
+  position:absolute;top:8px;left:50%;transform:translateX(-50%);
+  background:rgba(255,253,244,.8);border:2.5px solid rgba(34,32,26,.85);border-radius:999px;
+  padding:4px 20px;font-size:clamp(17px,2.7vw,29px);font-weight:900;white-space:nowrap;line-height:1.3;
+  box-shadow:0 2px 0 rgba(34,32,26,.8);max-width:48%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:5;
 }
 .command.pop{animation:pop .35s}
-@keyframes pop{0%{transform:translateX(-50%) scale(.8)}60%{transform:translateX(-50%) scale(1.08)}100%{transform:translateX(-50%) scale(1)}}
-#stageMascot{position:absolute;left:8px;bottom:2px;width:clamp(64px,17vw,176px);z-index:4;pointer-events:none;filter:drop-shadow(0 5px 0 rgba(34,32,26,.3))}
-#noPerson{
-  position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:6;display:none;
-  background:rgba(246,166,193,.95);border:3.5px solid var(--ink);border-radius:999px;padding:9px 22px;
-  font-size:clamp(16px,3vw,23px);font-weight:900;white-space:nowrap;box-shadow:0 4px 0 var(--ink);max-width:96%;
+@media(max-width:640px) and (orientation:portrait){
+  .command{top:50px;max-width:92%;font-size:18px;padding:3px 16px}
+  #noPerson{top:92px}
 }
-#mimicDemo{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);width:clamp(150px,30vw,260px);z-index:3;display:none;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(34,32,26,.25))}
+@keyframes pop{0%{transform:translateX(-50%) scale(.8)}60%{transform:translateX(-50%) scale(1.08)}100%{transform:translateX(-50%) scale(1)}}
+#stageMascot{position:absolute;left:6px;bottom:2px;width:clamp(46px,9.5vw,96px);opacity:.96;z-index:4;pointer-events:none;filter:drop-shadow(0 5px 0 rgba(34,32,26,.3))}
+#noPerson{
+  position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:6;display:none;
+  background:rgba(246,166,193,.88);border:2.5px solid rgba(34,32,26,.85);border-radius:999px;padding:4px 16px;
+  font-size:clamp(14px,2.2vw,19px);font-weight:900;white-space:nowrap;box-shadow:0 2px 0 rgba(34,32,26,.8);max-width:96%;
+}
+#mimicDemo{position:absolute;left:14%;top:56%;transform:translate(-50%,-50%);width:clamp(104px,20vw,196px);z-index:3;display:none;pointer-events:none;filter:drop-shadow(0 6px 0 rgba(34,32,26,.25))}
 #mimicDemo.demo-up{animation:dUp .7s ease-in-out infinite alternate}
 #mimicDemo.demo-crouch{animation:dCrouch .7s ease-in-out infinite alternate}
 #mimicDemo.demo-left{animation:dLeft .7s ease-in-out infinite alternate}
@@ -244,6 +249,104 @@ body.playing:not(.cam-mode) .stage{
 .result p{font-size:clamp(17px,2.8vw,22px);font-weight:800;line-height:1.6}
 .big-stars{font-size:clamp(44px,9vw,76px);letter-spacing:.12em;color:#E8A90C;text-shadow:3px 3px 0 var(--ink);line-height:1.2}
 #resultFx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+/* ---------- 橫向矮畫面（手機橫放/全螢幕）：舞台佔滿，UI 只疊邊角 ---------- */
+@media(orientation:landscape) and (max-height:600px){
+  /* 遊戲：舞台 100% 寬高，不留黑邊、不被按鈕列擠 */
+  body.playing .stage, body.playing:not(.cam-mode) .stage{
+    width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;
+  }
+  .stage-wrap{position:relative}
+  .touchbar{
+    position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:8;
+    width:auto;max-width:98vw;background:transparent;padding:0;flex-wrap:nowrap;gap:7px;
+  }
+  .tbtn{flex:none;min-width:0;min-height:42px;padding:6px 13px;font-size:14.5px;
+    background:rgba(255,253,244,.85);border-width:2.5px;border-radius:999px}
+  .command{top:8px;font-size:clamp(16px,2.6vw,22px);max-width:44%}
+  #noPerson{top:48px}
+  .rotate-hint{display:none}
+
+  /* 校準：鏡頭滿版，標題/提示/滑桿都是半透明小條疊邊角 */
+  body.calib-mode{background:#000}
+  body.calib-mode .wrap{max-width:none;margin:0;padding:0;height:100vh;height:100dvh}
+  #scrCalib.on{position:relative;height:100vh;height:100dvh;overflow:hidden;background:#000}
+  #scrCalib .topbar{
+    position:absolute;top:8px;left:10px;right:10px;z-index:10;margin:0;pointer-events:none;
+  }
+  #scrCalib .topbar h1{
+    font-size:17px;background:rgba(255,253,244,.8);border:2.5px solid rgba(34,32,26,.85);
+    border-radius:999px;padding:4px 16px;box-shadow:0 2px 0 rgba(34,32,26,.8);
+  }
+  #btnCalibTouch{pointer-events:auto;min-height:38px;font-size:14px;padding:5px 14px;
+    background:rgba(255,253,244,.85);border-width:2.5px}
+  .calib-layout{display:block;height:100%}
+  .calib-box{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
+  .calib-frame{inset:8% 36%;border-width:3.5px;border-radius:20px}
+  .calib-bar{top:14px;width:min(220px,30%);height:10px;border-width:2.5px}
+  .calib-msg{
+    top:50px;bottom:auto;font-size:16.5px;padding:5px 18px;max-width:76%;
+    background:rgba(255,253,244,.82);border-width:2.5px;border-radius:999px;line-height:1.4;
+  }
+  .calib-side{
+    position:absolute;right:8px;bottom:8px;z-index:10;width:min(330px,44vw);gap:0;
+  }
+  .calib-side .phone-tip{display:none}
+  .calib-side .parent-card{
+    background:rgba(255,253,244,.85);border-width:2.5px;border-radius:16px;
+    padding:7px 13px;box-shadow:0 2px 0 rgba(34,32,26,.8);
+  }
+  .calib-side .parent-card h2{font-size:14px;margin:0;display:inline-block}
+  .calib-side .parent-card p,.calib-side .zoom-ends{display:none}
+  .calib-side .zoom-row{margin-top:3px;gap:9px;flex-wrap:nowrap}
+  .calib-side .zoom-row label{font-size:14px}
+  .calib-side .zoom-row output{font-size:14px;min-width:42px}
+  .calib-side .zoom-slider{height:28px;min-width:110px}
+  .zoom-toggle{min-height:32px;padding:3px 12px;font-size:13px;border-width:2.5px;float:right}
+
+  /* 選單：緊湊格子，一屏看完 7 種，不捲動 */
+  body.menu-mode .wrap{max-width:none;padding:8px 14px 10px}
+  #scrMenu .topbar{margin:0 0 6px;gap:8px;flex-wrap:nowrap}
+  #scrMenu .topbar h1{font-size:23px;white-space:nowrap}
+  #scrMenu .chip{font-size:13.5px;padding:3px 11px;border-width:2.5px;white-space:nowrap}
+  #btnSound{min-height:36px;font-size:14px;padding:5px 14px;border-width:2.5px;white-space:nowrap}
+  .scene-row{margin-bottom:6px;gap:8px;flex-wrap:nowrap}
+  .scene-btn{min-height:36px;padding:4px 14px;font-size:14.5px;border-width:2.5px;white-space:nowrap}
+  #zoomRowMenu{margin-bottom:6px;padding:3px 13px;gap:9px;border-width:2.5px;flex-wrap:nowrap}
+  #zoomRowMenu b{font-size:14px;white-space:nowrap}
+  #zoomRowMenu .zoom-slider{height:26px;min-width:110px}
+  .games{grid-template-columns:repeat(4,1fr);gap:9px}
+  .game-card{min-height:0;padding:8px 10px;gap:4px;border-width:2.5px;border-radius:16px;
+    box-shadow:3px 3px 0 rgba(34,32,26,.9)}
+  .game-card .art{height:38px;border-width:2.5px;border-radius:11px}
+  .game-card .art svg{width:34px;height:34px}
+  .game-card b{font-size:16.5px;white-space:nowrap}
+  .game-card span{display:none}
+  #scrMenu .note{display:none}
+
+  /* 安全說明/結算橫向也收斂，長文捲動看、按鈕好找 */
+  .hero{gap:12px;margin-top:0}
+  .hero .mascot{width:72px}
+  .hero h1{font-size:30px}
+  .hero p{font-size:15px;margin-top:4px}
+  .grid2{gap:10px;margin-top:12px}
+  .card{padding:12px 15px;border-radius:18px}
+  .card h2{font-size:19px;margin-bottom:6px}
+  .card ul,.card ol{font-size:14.5px;line-height:1.6}
+  .start-row{margin-top:14px}
+  .result{padding-top:0}
+  .result .mascot{width:96px}
+  .result h1{font-size:32px}
+  .big-stars{font-size:44px}
+  .result p{font-size:16.5px}
+}
+.zoom-toggle{
+  border:2.5px solid var(--ink);border-radius:999px;background:var(--paper);
+  font-weight:900;cursor:pointer;box-shadow:0 2px 0 var(--ink);
+  min-height:36px;padding:4px 14px;font-size:14px;margin-left:8px;vertical-align:middle;
+}
+.parent-card.collapsed .zoom-row,.parent-card.collapsed .zoom-ends,
+.parent-card.collapsed p{display:none}
 @media(prefers-reduced-motion:reduce){
   #mimicDemo{animation:none!important}
   .command.pop{animation:none}
@@ -328,6 +431,7 @@ body.playing:not(.cam-mode) .stage{
       <div class="calib-side">
         <div class="parent-card">
           <h2>家長設定：畫面縮放</h2>
+          <button class="zoom-toggle" id="btnZoomToggle" type="button" aria-expanded="true">收合</button>
           <p>只有上半身入鏡時，先把滑桿往左拉遠，再讓孩子退後一點。</p>
           <div class="zoom-row">
             <label for="zoomCalib">拉遠</label>
@@ -474,6 +578,8 @@ function show(id){
   ["scrSafety","scrCalib","scrMenu","scrGame","scrResult"].forEach(function(s){
     $(s).classList.toggle("on", s===id);
   });
+  document.body.classList.toggle("calib-mode", id==="scrCalib");
+  document.body.classList.toggle("menu-mode", id==="scrMenu");
   window.scrollTo(0,0);
 }
 function speak(text){
@@ -564,6 +670,8 @@ function exitFullscreen(){
   }catch(e){}
 }
 function syncFullscreenBtn(){
+  refreshStageAspect();
+  setTimeout(refreshStageAspect, 120);
   $("btnFullscreen").textContent = isFullscreen() ? "✕ 離開全螢幕" : "⛶ 全螢幕";
   if(isFullscreen()){ hideFsHint(); lockLandscape(); }
 }
@@ -944,6 +1052,7 @@ function startGame(def){
   hideFsHint();
   setMascot("happy");
   show("scrGame");
+  refreshStageAspect();
   /* 在點選遊戲的手勢裡同步嘗試全螢幕＋鎖橫向，失敗就靠右下角大按鈕 */
   enterFullscreen(true);
   currentGame = def.create();
@@ -1021,8 +1130,14 @@ var camAspect = 16/9;
 /* 影像以 contain 顯示（不裁切）＋家長縮放 viewZoom：
    骨架/手腕座標先算 letterbox 內縮比例，再乘縮放，才會跟畫面上的身體對齊。
    例：鏡頭 4:3、舞台 16:9 → 影像寬只佔舞台 75%，x 偏移乘 0.75。 */
+var stageAspectVal = W/H;
+function refreshStageAspect(){
+  var st=$("stage");
+  if(st && st.clientWidth>0 && st.clientHeight>0)
+    stageAspectVal = st.clientWidth/st.clientHeight;
+}
 function mapStage(mx,y){
-  var As=W/H;
+  var As=stageAspectVal;
   return { x:0.5+(mx-0.5)*Math.min(1,camAspect/As)*viewZoom,
            y:0.5+(y-0.5)*Math.min(1,As/camAspect)*viewZoom };
 }
@@ -1049,12 +1164,12 @@ function drawSkeleton(c){
 }
 /* 底部提示膠囊（疊在影像上也看得清） */
 function drawHint(text, cy){
-  cy = cy || H-58;
-  ctx.font="900 30px sans-serif";
-  var w=ctx.measureText(text).width+52;
-  ctx.fillStyle="rgba(255,253,244,.9)";
-  ctx.strokeStyle="#22201A"; ctx.lineWidth=3.5;
-  ctx.beginPath(); ctx.roundRect(W/2-w/2,cy-25,w,50,25); ctx.fill(); ctx.stroke();
+  cy = cy || H-30;
+  ctx.font="900 23px sans-serif";
+  var w=ctx.measureText(text).width+40;
+  ctx.fillStyle="rgba(255,253,244,.78)";
+  ctx.strokeStyle="rgba(34,32,26,.85)"; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.roundRect(W/2-w/2,cy-19,w,38,19); ctx.fill(); ctx.stroke();
   ctx.fillStyle="#22201A"; ctx.textAlign="center"; ctx.textBaseline="middle";
   ctx.fillText(text,W/2,cy+2);
   ctx.textBaseline="alphabetic";
@@ -1179,14 +1294,14 @@ function drawSceneFrame(c,w,h,t){
     /* 頂部葉簾 */
     for(i=0;i<17;i++){
       x=i*(w/16)+ (hash01(i)-0.5)*36;
-      y=-16+hash01(i+60)*38;
-      drawLeaf(c,x,y,42+hash01(i+30)*30,Math.PI+(hash01(i+90)-0.5)*0.9+Math.sin(t*1.3+i)*0.07,greens[i%4]);
+      y=-34+hash01(i+60)*26;
+      drawLeaf(c,x,y,26+hash01(i+30)*18,Math.PI+(hash01(i+90)-0.5)*0.9+Math.sin(t*1.3+i)*0.07,greens[i%4]);
     }
     /* 兩側葉子 */
     for(i=0;i<7;i++){
       y=70+i*(h-150)/6;
-      drawLeaf(c,-14+hash01(i+11)*16,y,38+hash01(i+41)*24,Math.PI/2+(hash01(i+71)-0.5)*0.8+Math.sin(t*1.2+i)*0.06,greens[(i+1)%4]);
-      drawLeaf(c,w+14-hash01(i+17)*16,y+26,38+hash01(i+47)*24,-Math.PI/2+(hash01(i+77)-0.5)*0.8+Math.sin(t*1.2+i+3)*0.06,greens[(i+3)%4]);
+      drawLeaf(c,-26+hash01(i+11)*14,y,24+hash01(i+41)*15,Math.PI/2+(hash01(i+71)-0.5)*0.8+Math.sin(t*1.2+i)*0.06,greens[(i+1)%4]);
+      drawLeaf(c,w+26-hash01(i+17)*14,y+26,24+hash01(i+47)*15,-Math.PI/2+(hash01(i+77)-0.5)*0.8+Math.sin(t*1.2+i+3)*0.06,greens[(i+3)%4]);
     }
     /* 底部草地 */
     if(mode==="camera"){
@@ -1294,7 +1409,7 @@ var GAMES = [
           }
         }
         ctx.fillStyle="rgba(34,32,26,.75)"; ctx.font="900 30px sans-serif"; ctx.textAlign="center";
-        drawHint(mode==="camera"?"跳起來用手碰星星":"點星星，或按「↑ 跳」", H-34);
+        drawHint(mode==="camera"?"跳起來用手碰星星":"點星星，或按「↑ 跳」", H-28);
       },
       done:function(){ return engine.score>=10; }
     };
@@ -1352,7 +1467,7 @@ var GAMES = [
           }
         });
         ctx.fillStyle="rgba(34,32,26,.75)"; ctx.font="900 30px sans-serif"; ctx.textAlign="center";
-        drawHint(mode==="camera"?"形狀到你面前時，蹲低低":"按住「↓ 蹲下」躲開形狀", H-34);
+        drawHint(mode==="camera"?"形狀到你面前時，蹲低低":"按住「↓ 蹲下」躲開形狀", H-28);
       },
       done:function(){ return engine.score>=8; }
     };
@@ -1443,7 +1558,7 @@ var GAMES = [
           drawHint("再摸另一邊！", H*0.9);
         }
         ctx.fillStyle="rgba(34,32,26,.75)"; ctx.font="900 30px sans-serif"; ctx.textAlign="center";
-        drawHint(mode==="camera"?"雙手舉到頭上面，停一下":"點彩虹兩邊的星星，或按「舉雙手」", H-34);
+        drawHint(mode==="camera"?"雙手舉到頭上面，停一下":"點彩虹兩邊的星星，或按「舉雙手」", H-28);
       },
       done:function(){ return lit>=6; }
     };
@@ -1483,7 +1598,7 @@ var GAMES = [
           if(mode==="camera" && handHits(b.x,b.y,b.r)) pop(b);
         });
         ctx.fillStyle="rgba(34,32,26,.75)"; ctx.font="900 30px sans-serif"; ctx.textAlign="center";
-        drawHint(mode==="camera"?"用手碰泡泡就破了":"點泡泡把它拍破", H-34);
+        drawHint(mode==="camera"?"用手碰泡泡就破了":"點泡泡把它拍破", H-28);
       },
       done:function(){ return engine.score>=12; }
     };
@@ -1633,7 +1748,7 @@ var GAMES = [
           ctx.restore();
         });
         ctx.fillStyle="rgba(34,32,26,.75)"; ctx.font="900 30px sans-serif"; ctx.textAlign="center";
-        drawHint(mode==="camera"?"揮手劃過水果，切開它！":"手指快速劃過水果切開它", H-34);
+        drawHint(mode==="camera"?"揮手劃過水果，切開它！":"手指快速劃過水果切開它", H-28);
       },
       done:function(){ return engine.score>=14; }
     };
@@ -1774,7 +1889,7 @@ function onPoseResults(results){
   if(!lm || lm.length<29){
     input.seen=false; skeletonPts=null;
     if(calibrating){ calibSamples=[]; $("calibFill").style.width="0%";
-      $("calibMsg").textContent="我看不到你，退後一點，讓全身都在框裡"; }
+      $("calibMsg").textContent="我看不到你，退後一點站進框裡"; }
     return;
   }
   input.seen=true; input.lastSeenAt=performance.now();
@@ -1820,7 +1935,7 @@ function onPoseResults(results){
       calibSamples=[];
       $("calibFill").style.width="0%";
       $("calibMsg").textContent =
-        (headOut||feetOut) ? "退後一點，讓全身都在框裡（頭和腳都要看得到），或把手機放低往上仰" :
+        (headOut||feetOut) ? "退後一點，頭和腳都要進框；手機放低往上仰" :
         (hipX<=0.26||hipX>=0.74) ? "往中間站一點，站進框框裡" :
         (bodySpan<=0.38) ? "往前站一點，站進框框裡" :
         "退後一點，讓全身都在框裡";
@@ -1899,6 +2014,14 @@ $("btnMenu").addEventListener("click", exitToMenu);
 document.querySelectorAll(".zoom-slider").forEach(function(s){
   s.addEventListener("input", function(){ applyZoom(this.value); });
 });
+$("btnZoomToggle").addEventListener("click", function(){
+  var card=this.closest(".parent-card");
+  var collapsed=card.classList.toggle("collapsed");
+  this.textContent=collapsed?"展開縮放":"收合";
+  this.setAttribute("aria-expanded", String(!collapsed));
+});
+window.addEventListener("resize", refreshStageAspect);
+window.addEventListener("orientationchange", function(){ setTimeout(refreshStageAspect,150); });
 
 applyZoom(store.zoom);
 refreshStars();
